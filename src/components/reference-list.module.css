@@ -1,0 +1,191 @@
+/* Proje satırları */
+
+.list {
+  list-style: none;
+  display: grid;
+  gap: clamp(40px, 7vh, 72px);
+  margin: 0;
+  padding: 0;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: clamp(28px, 4.4vw, 72px);
+  align-items: start;
+}
+
+.photoLink {
+  display: block;
+}
+
+/* Fotoğraf: sağ üst köşesi kesik, kesik kenarda ince Akya mavisi çizgi */
+.photo {
+  --cut: clamp(36px, 3.4vw, 52px);
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.photo img {
+  object-fit: cover;
+  transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.photo::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) 50%, transparent 50%);
+}
+
+.photoLink:hover .photo img {
+  transform: scale(1.03);
+}
+
+.body {
+  display: grid;
+  gap: 14px;
+  padding-top: 6px;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.logo {
+  width: auto;
+  height: 34px;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.status::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2aa77a;
+}
+
+.status[data-status="ongoing"]::before {
+  background: #e3a008;
+}
+
+.title {
+  margin: 4px 0 0;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.title a:hover {
+  color: var(--akya);
+}
+
+.summary {
+  max-width: 34em;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+/* Yapılan işler: üç adım */
+.steps {
+  display: grid;
+  margin: 4px 0 0;
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+}
+
+.step dt {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--akya);
+}
+
+.step dd {
+  margin: 0;
+  font-size: 15.5px;
+  line-height: 1.5;
+}
+
+.families {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.families a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.families a:hover {
+  color: var(--akya);
+}
+
+.go {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  margin-top: 6px;
+  padding: 0 22px;
+  border-radius: var(--radius-btn);
+  background: var(--navy);
+  color: #fff;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.go:hover {
+  background: var(--navy-hover);
+}
+
+@media (max-width: 900px) {
+  .row {
+    grid-template-columns: 1fr;
+  }
+
+  .step {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo img {
+    transition: none;
+  }
+}

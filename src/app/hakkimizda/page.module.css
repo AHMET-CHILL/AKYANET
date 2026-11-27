@@ -1,0 +1,276 @@
+/* Hakkımızda: okunaklılık için yazılar biraz büyük, bölümler arası net boşluk */
+
+.h1 {
+  max-width: 15em;
+  font-size: clamp(34px, 5vw, 68px);
+  text-wrap: balance;
+}
+
+.section {
+  --inset: clamp(20px, 4vw, 64px);
+  scroll-margin-top: 130px;
+  padding: clamp(64px, 11vh, 120px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+/* Solda başlık, sağda metin */
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 24px clamp(28px, 6vw, 112px);
+}
+
+.h2 {
+  margin: 0;
+  font-size: clamp(30px, 3.6vw, 50px);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+
+.body {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+  padding-top: 0.3em;
+}
+
+.body p {
+  max-width: 36em;
+  margin: 0;
+  font-size: 17.5px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.body .first {
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.55;
+  color: var(--ink);
+}
+
+/* Dört yetkinlik: ızgara, üstte Akya mavisi çizgi */
+.pillars {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+  gap: 28px clamp(20px, 3vw, 40px);
+  margin: clamp(40px, 6vh, 64px) 0 0;
+  padding: 0;
+}
+
+.pillars li {
+  padding-top: 18px;
+  border-top: 2px solid var(--akya);
+}
+
+.pillars h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+}
+
+.pillars p {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.pillars .pillarLinks a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.pillarLinks a:hover {
+  color: var(--akya);
+}
+
+/* Bölümler arası tam genişlikte saha fotoğrafı; sağ üst köşe kesik */
+.photo {
+  --cut: clamp(40px, 4vw, 64px);
+  position: relative;
+  height: clamp(260px, 46vh, 520px);
+  margin: clamp(64px, 11vh, 120px) var(--frame-gap) 0;
+  overflow: hidden;
+  border-radius: var(--frame-radius) 0 var(--frame-radius) var(--frame-radius);
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.photo img {
+  object-fit: cover;
+}
+
+.steps,
+.chart {
+  margin-top: clamp(40px, 6vh, 64px);
+}
+
+/* Kalite kontrol adımları: onay işaretli liste */
+.checks {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+}
+
+.checks li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.checks li::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    var(--navy);
+}
+
+/* Kurum logoları */
+.logos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px clamp(24px, 3vw, 48px);
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.logos img {
+  width: auto;
+  height: clamp(28px, 2.6vw, 38px);
+}
+
+.listGap {
+  margin-top: clamp(36px, 5vh, 56px);
+}
+
+.textLink {
+  display: inline-block;
+  margin-top: 28px;
+  font-size: 16px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.textLinkNext {
+  margin-left: 28px;
+}
+
+.textLink:hover {
+  color: var(--akya);
+}
+
+/* Yasal uyarı bağlantısı */
+.legal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  padding: 24px 0;
+  border-block: 1px solid var(--line);
+}
+
+.legal p {
+  max-width: 44em;
+  margin: 6px 0 0;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.legal .textLink {
+  margin-top: 0;
+}
+
+.legalTitle {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+}
+
+/* ---------- Yasal uyarı sayfası ---------- */
+
+.doc {
+  --inset: clamp(20px, 4vw, 64px);
+  max-width: 860px;
+  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+.crumbs {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.crumbs a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.docTitle {
+  margin: 0;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.05;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.docLead {
+  margin: 16px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.docHeading {
+  margin: 40px 0 12px;
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.doc p:not(.crumbs, .docLead) {
+  margin: 0 0 18px;
+  font-size: 17px;
+  line-height: 1.75;
+}
+
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+
+  .body {
+    padding-top: 0;
+  }
+}
+
+@media (max-width: 560px) {
+  .section,
+  .doc {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}

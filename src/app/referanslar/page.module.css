@@ -1,0 +1,168 @@
+/* /referanslar ve /referanslar/[durum] */
+
+.head,
+.groups {
+  --inset: clamp(20px, 4vw, 64px);
+  padding-inline: calc(var(--frame-gap) + var(--inset));
+}
+
+.head {
+  padding-top: clamp(48px, 9vh, 104px);
+}
+
+.title {
+  max-width: 15em;
+  margin: 0;
+  font-size: clamp(34px, 4.4vw, 62px);
+  line-height: 1.02;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 38em;
+  margin: 18px 0 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* Kurum logoları */
+.logos {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 20px clamp(28px, 4vw, 64px);
+  margin: clamp(32px, 5vh, 48px) 0 0;
+  padding: clamp(20px, 3vh, 28px) 0;
+  border-block: 1px solid var(--line);
+}
+
+.logos img {
+  width: auto;
+  height: clamp(30px, 3vw, 42px);
+}
+
+.crumbs {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.crumbs a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.crumbs a:hover {
+  color: var(--akya);
+}
+
+/* Durum grupları */
+.group {
+  padding-top: clamp(56px, 9vh, 104px);
+}
+
+/* Grup başlığı: üstte Akya mavisi çizgi, sağ ucu kesik köşe gibi kırılır */
+.groupHead {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 32px;
+  margin-bottom: clamp(28px, 5vh, 48px);
+  padding-top: 22px;
+}
+
+.groupHead::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 22px;
+  height: 2px;
+  background: var(--akya);
+}
+
+.groupHead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 23px;
+  height: 22px;
+  background: linear-gradient(to bottom left, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+}
+
+.groupTitle {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.groupText {
+  max-width: 34em;
+  margin: 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+/* Kurum duvarı: adlar ızgarada, ince çizgilerle */
+.wall {
+  display: grid;
+  gap: clamp(28px, 4vh, 40px);
+}
+
+.wallTitle {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.wallList {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  gap: 0 20px;
+  margin: 0;
+  padding: 0;
+}
+
+.wallList li {
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+
+.all {
+  display: inline-block;
+  margin-top: clamp(32px, 5vh, 48px);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+}
+
+.all:hover {
+  color: var(--akya);
+}
+
+@media (max-width: 560px) {
+  .head,
+  .groups {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}

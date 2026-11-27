@@ -1,0 +1,110 @@
+/* /cozumler: dizinin altındaki bölümler (alan sayfası stilleri üstüne) */
+
+/* Sektörler: üç grup, bağlantı listeleri */
+.sectors {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 28px clamp(24px, 4vw, 56px);
+}
+
+.sectorGroup {
+  margin: 0 0 8px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.sectors ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sectors a {
+  display: inline-block;
+  padding: 6px 0;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.sectors a:hover {
+  color: var(--akya);
+}
+
+/* Sahada: referans projeler */
+.projects {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr));
+  gap: clamp(20px, 2.4vw, 32px);
+  margin: 0;
+  padding: 0;
+}
+
+.project {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+}
+
+.projectImage {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  margin-bottom: 8px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mist);
+}
+
+.projectImage img {
+  object-fit: cover;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.status::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2aa77a;
+}
+
+.status[data-status="ongoing"]::before {
+  background: #e3a008;
+}
+
+.projectTitle {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.25;
+  font-weight: 620;
+  letter-spacing: -0.02em;
+}
+
+.projectFamilies {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.projectFamilies a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.projectFamilies a:hover {
+  color: var(--akya);
+}

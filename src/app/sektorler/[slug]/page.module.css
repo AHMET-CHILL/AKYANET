@@ -1,0 +1,183 @@
+/* Sektör sayfası: alan sayfasının stilleri (cozumler/[slug]/page.module.css) üstüne farklar */
+
+/* ---------- Açılış: solda sektör, sağda 8 alan ---------- */
+
+.top {
+  --inset: clamp(20px, 4vw, 64px);
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(320px, 5fr);
+  gap: clamp(36px, 6vw, 112px);
+  align-items: center;
+  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+.crumbs {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.crumbs a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.crumbs a:hover {
+  color: var(--akya);
+}
+
+.name {
+  max-width: 12em;
+  margin: 0;
+  font-size: clamp(38px, 5.4vw, 76px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 32em;
+  margin: 20px 0 0;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Kapsam diyagramı: açılışın altında tam genişlikte */
+.diagram {
+  min-width: 0;
+}
+
+.others ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* ---------- Çözüm alanı kartları ---------- */
+
+.families {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: clamp(20px, 2.4vw, 32px);
+  margin: 0;
+  padding: 0;
+}
+
+.family {
+  display: grid;
+  gap: 6px;
+}
+
+.familyPhoto {
+  position: relative;
+  display: block;
+  aspect-ratio: 16 / 10;
+  margin-bottom: 10px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--mist);
+}
+
+.familyPhoto img {
+  object-fit: cover;
+  transition: transform 0.5s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.family:hover .familyPhoto img {
+  transform: scale(1.03);
+}
+
+.familyGroup {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.familyName {
+  font-size: 21px;
+  line-height: 1.2;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  transition: color 0.15s ease;
+}
+
+.family:hover .familyName {
+  color: var(--akya);
+}
+
+.familyText {
+  max-width: 32em;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* ---------- Diğer sektörler ---------- */
+
+.areaGroupName {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.otherTitle {
+  margin: 0 0 24px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.others {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 24px clamp(24px, 4vw, 56px);
+}
+
+.others > div {
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.others li {
+  padding: 5px 0;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.others a:hover {
+  color: var(--akya);
+}
+
+.others [aria-current] {
+  color: var(--ink-soft);
+  font-weight: 500;
+}
+
+@media (max-width: 900px) {
+  .top {
+    grid-template-columns: 1fr;
+  }
+
+  .name {
+    font-size: clamp(32px, 9vw, 44px);
+  }
+}
+
+@media (max-width: 560px) {
+  .top {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .familyPhoto img {
+    transition: none;
+  }
+}

@@ -1,0 +1,95 @@
+/* Yatay hat: duraklar hattın üstünde, metinler altında */
+.steps {
+  --node: 44px;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(var(--count, 5), minmax(0, 1fr));
+  gap: clamp(16px, 2vw, 32px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  position: absolute;
+  top: calc(var(--node) / 2);
+  left: calc(var(--node) / 2);
+  right: 0;
+  height: 1px;
+  background: var(--line);
+  transform-origin: left center;
+}
+
+/* Hareket varsa ilk karede gizli; anime.js açar */
+.steps[data-armed] .line {
+  transform: scaleX(0);
+}
+
+.steps[data-armed] [data-node],
+.steps[data-armed] [data-text] {
+  opacity: 0;
+}
+
+.step {
+  position: relative;
+  display: grid;
+  gap: 20px;
+  align-content: start;
+}
+
+.node {
+  display: grid;
+  place-items: center;
+  width: var(--node);
+  height: var(--node);
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--paper);
+  font-size: 14px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--akya);
+}
+
+.name {
+  margin: 0;
+  font-size: clamp(18px, 1.5vw, 21px);
+  line-height: 1.2;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+.text {
+  margin: 10px 0 0;
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* Dar ekran: dikey hat */
+@media (max-width: 900px) {
+  .steps {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .line {
+    top: calc(var(--node) / 2);
+    bottom: calc(var(--node) / 2);
+    left: calc(var(--node) / 2);
+    right: auto;
+    width: 1px;
+    height: auto;
+    transform-origin: center top;
+  }
+
+  .steps[data-armed] .line {
+    transform: scaleY(0);
+  }
+
+  .step {
+    grid-template-columns: var(--node) 1fr;
+    gap: 16px;
+  }
+}

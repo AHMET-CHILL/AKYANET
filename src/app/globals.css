@@ -1,0 +1,66 @@
+:root {
+  --paper: #ffffff;
+  --ink: #0e1a3a;
+  --ink-soft: #4d5873;
+  --line: #e2e6ef;
+  --mist: #f3f5fa;
+  --akya: #1d43c4;
+  --akya-deep: #15308f;
+  /* Logodaki AKYA yazısının laciverdi: ana butonlar */
+  --navy: #1b2a52;
+  --navy-hover: #26396b;
+
+  --font: var(--font-geologica), system-ui, sans-serif;
+  --gutter: clamp(16px, 4vw, 48px);
+  --radius-btn: 10px;
+  --radius-card: 14px;
+
+  /* Tam ekran yerine çerçeveli görsel alanı (hero-scene.tsx frameBox ile aynı formül) */
+  --frame-gap: clamp(12px, 2vw, 28px);
+  --frame-radius: clamp(20px, 2.6vw, 36px);
+
+  /* Ana sayfa bölümleri arası tek ölçü: her bölüm bir öncekinden bu kadar sonra başlar */
+  --section-space: clamp(64px, 9vh, 104px);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: 2px solid var(--akya);
+  outline-offset: 3px;
+}

@@ -1,0 +1,135 @@
+/* Teknik içgörü yazısı: okunaklı tek sütun */
+
+.crumbs {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: rgb(255 255 255 / 0.8);
+}
+
+.crumbs a {
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 4px;
+}
+
+.h1 {
+  max-width: 16em;
+  font-size: clamp(32px, 4.6vw, 62px);
+  text-wrap: balance;
+}
+
+.article {
+  --inset: clamp(20px, 4vw, 64px);
+  max-width: calc(760px + 2 * (var(--frame-gap) + var(--inset)));
+  margin: 0 auto;
+  padding: clamp(56px, 10vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+.section + .section {
+  margin-top: clamp(36px, 5vh, 52px);
+}
+
+.section h2 {
+  margin: 0 0 14px;
+  font-size: clamp(24px, 2.4vw, 32px);
+  line-height: 1.15;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.section p {
+  margin: 0 0 16px;
+  font-size: 18px;
+  line-height: 1.75;
+}
+
+/* Maddeler: onay işaretli liste */
+.items {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 11px 0;
+  border-top: 1px solid var(--line);
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 600;
+}
+
+.items li::before {
+  content: "";
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin-top: 1px;
+  border-radius: 50%;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5.5 10.5l3 3 6-7' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      center / 22px no-repeat,
+    var(--navy);
+}
+
+/* Teknik not: açık kutu, sağ üst köşe kesik */
+.note {
+  --cut: 30px;
+  position: relative;
+  margin-top: clamp(40px, 6vh, 56px);
+  padding: 26px 28px;
+  border-radius: 6px;
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.note::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) 50%, transparent 50%);
+}
+
+.note p {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.65;
+}
+
+.note .noteLabel {
+  margin-bottom: 8px;
+  font-size: 14px;
+  font-weight: 650;
+  color: var(--akya);
+}
+
+.family {
+  margin: 32px 0 0;
+  font-size: 16px;
+  color: var(--ink-soft);
+}
+
+.family a {
+  font-weight: 600;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.family a:hover {
+  color: var(--akya);
+}
+
+@media (max-width: 560px) {
+  .article {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}

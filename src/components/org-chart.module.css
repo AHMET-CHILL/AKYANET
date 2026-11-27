@@ -1,0 +1,161 @@
+/* Organizasyon şeması */
+
+.chart {
+  display: grid;
+  justify-items: center;
+}
+
+.top {
+  position: relative;
+  padding: 14px 28px;
+  border-radius: 6px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 650;
+}
+
+/* CEO'dan direktörlüklere inen çizgiler */
+.directors {
+  position: relative;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 28px 0 0;
+  padding: 24px 0 0;
+}
+
+.directors::before {
+  content: "";
+  position: absolute;
+  top: -28px;
+  left: 50%;
+  width: 2px;
+  height: 28px;
+  background: var(--akya);
+}
+
+.directors::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: calc(100% / 12);
+  right: calc(100% / 12);
+  height: 2px;
+  background: var(--akya);
+}
+
+.director {
+  position: relative;
+}
+
+.director::before {
+  content: "";
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  width: 2px;
+  height: 24px;
+  background: var(--akya);
+}
+
+.details {
+  height: 100%;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--paper);
+}
+
+.head {
+  display: grid;
+  gap: 2px;
+  padding: 14px 14px 12px;
+  border-bottom: 1px solid var(--line);
+  list-style: none;
+  cursor: default;
+}
+
+/* Geniş ekranda başlık tıklanınca sütun kapanmasın (açılır yalnız telefonda) */
+@media (min-width: 641px) {
+  .head {
+    pointer-events: none;
+  }
+}
+
+.head::-webkit-details-marker {
+  display: none;
+}
+
+.code {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--akya);
+}
+
+.title {
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+.units {
+  display: grid;
+  gap: 14px;
+  padding: 14px;
+}
+
+.unitName {
+  margin: 0 0 4px;
+  font-size: 14.5px;
+  font-weight: 650;
+}
+
+.unit ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--line);
+}
+
+.unit li {
+  padding: 3px 0;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--ink-soft);
+}
+
+@media (max-width: 1100px) {
+  .directors {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .directors::after,
+  .director::before {
+    display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .directors {
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  .head {
+    cursor: pointer;
+  }
+
+  .head::after {
+    content: "Ekipleri gösterin";
+    margin-top: 4px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--akya);
+  }
+
+  .details[open] .head::after {
+    content: "Ekipleri gizleyin";
+  }
+}

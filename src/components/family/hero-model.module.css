@@ -1,0 +1,135 @@
+.box {
+  position: absolute;
+  inset: 0;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.box:active {
+  cursor: grabbing;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.box[data-ready] .canvas {
+  opacity: 1;
+}
+
+/* ---------- İşaret çizgileri (teknik çizim) ---------- */
+
+.lines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.lines path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-opacity: 0.32;
+  stroke-width: 1.2;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  transition:
+    stroke 0.25s ease,
+    stroke-opacity 0.25s ease;
+}
+
+.lines[data-shown] path {
+  stroke-dashoffset: 0;
+}
+
+.lines path[data-active] {
+  stroke: var(--akya);
+  stroke-opacity: 1;
+  stroke-width: 1.6;
+}
+
+.lines g[data-dot] {
+  opacity: 0;
+}
+
+.lines[data-shown] g[data-dot] {
+  opacity: 1;
+}
+
+.pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ring {
+  fill: rgb(255 255 255 / 0.7);
+  stroke: var(--ink);
+  stroke-opacity: 0.35;
+  stroke-width: 1;
+}
+
+.dot {
+  fill: var(--ink);
+}
+
+.lines g[data-active] .pop {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.ring {
+  stroke: var(--akya);
+  stroke-opacity: 1;
+}
+
+.lines g[data-active] .dot {
+  fill: var(--akya);
+}
+
+/* Etiket: kapsam başlığı; tıklayınca kapsam bölümünde o sekme açılır */
+.tag {
+  position: absolute;
+  left: clamp(8px, 1.5vw, 24px);
+  max-width: 13em;
+  padding: 7px 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.92);
+  color: var(--ink);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.lines[data-shown] ~ .tag {
+  opacity: 1;
+}
+
+.tag:hover {
+  border-color: var(--ink-soft);
+}
+
+.tag[data-active] {
+  border-color: var(--akya);
+  color: var(--akya);
+}
+
+@media (max-width: 900px) {
+  .lines,
+  .tag {
+    display: none;
+  }
+}

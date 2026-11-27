@@ -1,0 +1,167 @@
+/* Yetkinlik haritası: teknoloji seç, sektörleri ve projeleri gör */
+
+.root {
+  display: grid;
+  grid-template-columns: minmax(260px, 4fr) minmax(0, 7fr);
+  gap: clamp(24px, 4vw, 64px);
+  align-items: start;
+}
+
+.techs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+
+.techs li {
+  border-bottom: 1px solid var(--line);
+}
+
+.techs button {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  padding: 16px 0 16px 18px;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.techs button span {
+  flex: none;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.techs button::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 14px;
+  bottom: 14px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--akya);
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+}
+
+.techs button:hover {
+  color: var(--akya);
+}
+
+.techs button[aria-pressed="true"] {
+  color: var(--akya);
+}
+
+.techs button[aria-pressed="true"]::before {
+  transform: scaleY(1);
+}
+
+.panel {
+  --cut: 32px;
+  padding: clamp(24px, 3vw, 40px);
+  border-radius: 6px;
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+  animation: in 0.3s ease both;
+}
+
+@keyframes in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+.panelTitle {
+  margin: 0;
+  font-size: clamp(24px, 2.4vw, 32px);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.label {
+  margin: 26px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+
+.sectors {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+}
+
+.sectors a {
+  display: inline-flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 16px;
+  border: 1.5px solid var(--akya);
+  border-radius: 999px;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.sectors a:hover {
+  background: var(--akya);
+  color: #ffffff;
+}
+
+.projects {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.projects li {
+  border-top: 1px solid #dfe4ee;
+}
+
+.projects a {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.projects a span {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink-soft);
+}
+
+.projects a:hover {
+  color: var(--akya);
+}
+
+@media (max-width: 860px) {
+  .root {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

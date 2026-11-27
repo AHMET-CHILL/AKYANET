@@ -1,0 +1,63 @@
+/* İletişim sayfası: başlık, ortada 3B vitrin, altında bilgiler ve form */
+
+.section {
+  --inset: clamp(20px, 4vw, 64px);
+  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+.head {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(36px, 5vw, 64px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 36em;
+  margin: 16px auto 0;
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* 3B vitrin: ortada, beyaz zeminde */
+.showcase {
+  max-width: 980px;
+  margin: clamp(8px, 2vh, 24px) auto 0;
+  background: var(--paper);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 420px) minmax(0, 680px);
+  justify-content: center;
+  gap: clamp(40px, 6vw, 112px);
+  align-items: start;
+  margin-top: clamp(24px, 4vh, 48px);
+}
+
+.form {
+  padding-top: 4px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+
+  /* Telefonda önce form, sonra iletişim bilgileri */
+  .info {
+    order: 1;
+  }
+}
+
+@media (max-width: 560px) {
+  .section {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}

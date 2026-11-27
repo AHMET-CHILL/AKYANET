@@ -1,0 +1,61 @@
+"use client";
+
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { useState } from "react";
+import type { CatalogProject, CatalogSector } from "@/lib/catalog";
+import styles from "./catalog-grid.module.css";
+
+/**
+ * Katalog projeleri: sektör süzgeci ve proje kartları. Kartta proje numarası,
+ * sektör etiketi, kurum, proje adı, yer ve teknoloji; köşesi kesik açık kutu.
+ */
+export function CatalogGrid({ projects, sectors }: { projects: CatalogProject[]; sectors: CatalogSector[] }) {
+  // Menüden gelinirse (?sektor=...) o sektör seçili açılır; seçim yapılınca o geçerli olur
+  const q = useSearchParams().get("sektor");
+  const fromUrl = q && sectors.some((s) => s.slug === q) ? q : null;
+  const [chosen, setSector] = useState<string | null | undefined>(undefined);
+  const sector = chosen === undefined ? fromUrl : chosen;
+  const shown = sector ? projects.filter((p) => p.sector === sector) : projects;
+  const current = sectors.find((s) => s.slug === sector);
+
+  return (
+    <>
+      <div className={styles.filters} role="group" aria-label="Sektöre göre süzün">
+        <button type="button" className={styles.chip} aria-pressed={sector === null} onClick={() => setSector(null)}>
+          Tümü <span>{projects.length}</span>
+        </button>
+        {sectors.map((s) => {
+          const n = projects.filter((p) => p.sector === s.slug).length;
+          if (!n) return null;
+          return (
+            <button key={s.slug} type="button" className={styles.chip} aria-pressed={sector === s.slug} onClick={() => setSector(s.slug)}>
+              {s.name} <span>{n}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {current && <p className={styles.intro}>{current.intro}</p>}
+
+      <ul className={styles.grid}>
+        {shown.map((p) => (
+          <li key={p.slug}>
+            <Link href={`/projeler/${p.slug}`} className={styles.card}>
+              <span className={styles.top}>
+                <span className={styles.label}>{p.label}</span>
+                <span className={styles.no}>{String(p.no).padStart(2, "0")} / 20</span>
+              </span>
+              <span className={styles.client}>{p.client}</span>
+              <span className={styles.title}>{p.title}</span>
+              <span className={styles.meta}>
+                {p.location && <span>{p.location}</span>}
+                <span>{p.technology}</span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}

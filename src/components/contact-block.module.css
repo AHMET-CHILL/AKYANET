@@ -1,0 +1,120 @@
+/* ---------- İletişim bilgileri ---------- */
+
+.info {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.info li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+
+.info li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
+.icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--mist);
+  color: var(--akya);
+}
+
+/* Geçişte işaret dışarıdan gelip buraya oturur: yer boş ve zeminsiz */
+.icon[data-slot] {
+  background: transparent;
+}
+
+.icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon .pin {
+  width: 22px;
+  height: 22px;
+}
+
+.pin path {
+  fill: var(--akya);
+  stroke: none;
+}
+
+.pin circle {
+  fill: #fff;
+  stroke: none;
+}
+
+.label {
+  display: block;
+  font-size: 13.5px;
+  color: var(--ink-soft);
+}
+
+.value {
+  display: block;
+  margin-top: 2px;
+  font-size: 16.5px;
+  line-height: 1.45;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+a.value:hover {
+  color: var(--akya);
+}
+
+/* ---------- Tam bölüm (/iletisim ve dar ekranda ana sayfa) ---------- */
+
+.section {
+  display: grid;
+  /* ana sayfadaki geçişle aynı ölçüler: bilgi ≤420px, aralık, form ≤680px */
+  grid-template-columns: minmax(0, 420px) minmax(0, 680px);
+  justify-content: start;
+  gap: clamp(48px, 6vw, 112px);
+  align-items: start;
+  padding: clamp(56px, 10vh, 120px) calc(var(--frame-gap) + clamp(20px, 4vw, 64px));
+}
+
+.title {
+  margin: 0;
+  white-space: nowrap;
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 30em;
+  margin: 16px 0 32px;
+  font-size: clamp(15px, 1.4vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.formCol {
+  padding-top: 6px;
+}
+
+@media (max-width: 900px) {
+  .section {
+    grid-template-columns: 1fr;
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+}
+

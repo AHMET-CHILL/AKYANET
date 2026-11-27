@@ -1,0 +1,345 @@
+/* Sahne: yüksek bir kaydırma alanı; içi ekrana sabitlenir. */
+/* Yüksekliği bileşen verir (kaydırma evrelerine göre).
+   Menünün altına uzanır: sahne ekranın en üstünden başlar (menü saydam, üstünde durur). */
+.scene {
+  position: relative;
+  margin-top: -68px;
+}
+
+.sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  padding-top: 68px; /* menü yüksekliği */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Kelebek pikselleri: en altta, menünün arkasına kadar uzanır */
+/* Ölçek halkası: kartların arkasında */
+.scale {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* ---------- Başlık ---------- */
+
+.text {
+  position: relative;
+  z-index: 3;
+  flex: none;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: clamp(36px, 8vh, 96px) var(--gutter) clamp(8px, 2vh, 24px);
+  text-align: center;
+  will-change: opacity, transform;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(36px, min(6.6vw, 8.4vh), 78px);
+  line-height: 0.98;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.lead {
+  max-width: 32em;
+  margin: clamp(14px, 2.6vh, 24px) auto 0;
+  font-size: clamp(15px, 1.5vw, 18px);
+  line-height: 1.55;
+  color: var(--ink-soft);
+  text-wrap: pretty;
+}
+
+/* ---------- Halka ---------- */
+
+.stage {
+  z-index: 1;
+  --card-w: 180px;
+  --card-h: 260px;
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  perspective-origin: 50% 50%;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+
+.stage[data-dragging] {
+  cursor: grabbing;
+}
+
+.card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--card-w);
+  height: var(--card-h);
+  margin: calc(var(--card-h) / -2) 0 0 calc(var(--card-w) / -2);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  background: var(--mist);
+  backface-visibility: hidden;
+  visibility: hidden;
+  opacity: 0;
+  -webkit-user-drag: none;
+}
+
+.card img {
+  object-fit: cover;
+  pointer-events: none;
+}
+
+.meta {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: 40px 14px 13px;
+  color: #fff;
+  background: linear-gradient(to top, rgb(6 14 34 / 0.78), rgb(6 14 34 / 0.38) 55%, rgb(6 14 34 / 0));
+}
+
+.brand {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.field {
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.card:focus-visible {
+  outline-offset: -3px;
+  outline-color: #fff;
+}
+
+/* ---------- Akya kartı ve portal ---------- */
+
+.akya {
+  display: grid;
+  place-items: center;
+  opacity: 1;
+  background: #0e1a3a;
+}
+
+.akyaImg {
+  object-fit: cover;
+}
+
+.akyaShade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 80% at 50% 45%, rgb(14 26 58 / 0.35), rgb(14 26 58 / 0.8)),
+    rgb(14 26 58 / 0.25);
+}
+
+.akya > span:last-child,
+.portalLogo {
+  position: relative;
+  z-index: 1;
+}
+
+.portal {
+  position: absolute;
+  z-index: 5;
+  overflow: hidden;
+  visibility: hidden;
+  display: grid;
+  place-items: center;
+  background: #0e1a3a;
+}
+
+.portalLogo {
+  font-size: 16px;
+  will-change: opacity, transform;
+}
+
+/* ---------- Akya'nın içi: üç adım ---------- */
+
+.portalMedia {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 55%;
+}
+
+.stepImg {
+  object-fit: cover;
+  opacity: 0;
+}
+
+.inside {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  opacity: 0;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 clamp(20px, 4vw, 64px) clamp(20px, 4vh, 40px);
+}
+
+/* Metnin okunması için soldan ve alttan karartma */
+.insideShade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(to right, rgb(6 14 34 / 0.72) 0%, rgb(6 14 34 / 0.35) 45%, rgb(6 14 34 / 0) 75%),
+    linear-gradient(to top, rgb(6 14 34 / 0.7) 0%, rgb(6 14 34 / 0) 45%);
+}
+
+.stepTexts {
+  position: relative;
+  display: grid;
+  margin-bottom: clamp(24px, 5vh, 56px);
+}
+
+/* Üç metin aynı yerde üst üste; hangisi görünür olduğunu sahne belirler */
+.step {
+  grid-area: 1 / 1;
+  align-self: end;
+  max-width: 34rem;
+  visibility: hidden;
+  will-change: opacity, transform;
+}
+
+.stepTitle {
+  margin: 0;
+  font-size: clamp(44px, 7vw, 96px);
+  line-height: 0.95;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+}
+
+.stepText {
+  margin: clamp(14px, 2.4vh, 22px) 0 0;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.86);
+  text-wrap: pretty;
+}
+
+.stepNav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(10px, 2vw, 28px);
+}
+
+.stepBtn {
+  display: grid;
+  gap: 12px;
+  padding: 8px 0 4px;
+  border: 0;
+  background: none;
+  color: rgb(255 255 255 / 0.6);
+  text-align: left;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.stepBtn:hover,
+.stepBtn[aria-current] {
+  color: #fff;
+}
+
+.stepTrack {
+  position: relative;
+  height: 2px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: rgb(255 255 255 / 0.25);
+}
+
+.stepFill {
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+.stepLabel {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.stepNo {
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+
+.stepBtn:focus-visible {
+  outline-color: #fff;
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+@media (max-width: 640px) {
+  .insideShade {
+    background: linear-gradient(to top, rgb(6 14 34 / 0.85) 0%, rgb(6 14 34 / 0.45) 55%, rgb(6 14 34 / 0.1) 100%);
+  }
+
+  .stepLabel {
+    font-size: 13px;
+    gap: 6px;
+  }
+
+  .meta {
+    padding: 32px 11px 10px;
+  }
+
+  .brand {
+    font-size: 14px;
+  }
+
+  .field {
+    font-size: 11.5px;
+  }
+}
+
+/* ---------- Tıklanan markanın büyüyen kartı ---------- */
+
+.zoom {
+  position: fixed;
+  z-index: 40; /* menünün (50) altında */
+  overflow: hidden;
+  visibility: hidden;
+  background: #0e1a3a;
+}
+
+.zoom img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Marka sayfasının görsel gölgesiyle aynı (markalar/[slug]/page.module.css) */
+.zoomShade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: linear-gradient(to top, rgb(6 14 34 / 0.82) 0%, rgb(6 14 34 / 0.35) 45%, rgb(6 14 34 / 0.08) 100%);
+}

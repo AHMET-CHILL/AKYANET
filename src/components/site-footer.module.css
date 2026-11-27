@@ -1,0 +1,223 @@
+/* Sayfanın sonu: tam genişlikte açık sis zemin, içerik sayfa kenarlarıyla hizalı */
+.footer {
+  --inset: clamp(20px, 4vw, 64px);
+  margin-top: var(--section-space);
+  background: var(--mist);
+}
+
+.inner {
+  padding: clamp(56px, 7vw, 88px) calc(var(--frame-gap) + var(--inset)) 0;
+}
+
+/* ---------- 1. Kurum ve site haritası ---------- */
+
+.main {
+  display: grid;
+  grid-template-columns: minmax(240px, 4fr) minmax(0, 8fr);
+  gap: 40px clamp(40px, 6vw, 112px);
+}
+
+.brandBlock {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.logo {
+  justify-self: start;
+  font-size: 16px;
+}
+
+.tagline {
+  max-width: 21em;
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+.cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 0.9fr);
+  gap: 32px clamp(24px, 3vw, 48px);
+}
+
+.colTitle {
+  margin: 0 0 16px;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  font-size: 14.5px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  transition: color 0.2s ease;
+}
+
+.link:hover {
+  color: var(--akya);
+}
+
+/* ---------- 2. Grup şirketleri ---------- */
+
+.group {
+  margin-top: clamp(48px, 6vw, 72px);
+  padding-top: clamp(28px, 3vw, 36px);
+  border-top: 1px solid #dde2ec;
+}
+
+.brands {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 10px 14px 10px 10px;
+  border-radius: var(--radius-card);
+  background: var(--paper);
+  transition: box-shadow 0.25s ease;
+}
+
+.brand:hover {
+  box-shadow: 0 12px 28px -18px rgb(14 26 58 / 0.35);
+}
+
+.thumb {
+  position: relative;
+  flex: none;
+  width: 52px;
+  height: 52px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--mist);
+}
+
+.thumb img {
+  object-fit: cover;
+}
+
+.brandText {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.brandName {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--ink);
+  transition: color 0.2s ease;
+}
+
+.brand:hover .brandName {
+  color: var(--akya);
+}
+
+.brandField {
+  overflow: hidden;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* ---------- 3. Alt satır ---------- */
+
+.bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: clamp(32px, 4vw, 48px);
+  padding: 22px 0 28px;
+  border-top: 1px solid #dde2ec;
+}
+
+.copy {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+
+.toTop {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.toTop svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.25s ease;
+}
+
+.toTop:hover {
+  color: var(--akya);
+}
+
+.toTop:hover svg {
+  transform: translateY(-3px);
+}
+
+@media (max-width: 1100px) {
+  .main {
+    grid-template-columns: 1fr;
+  }
+
+  .brands {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .inner {
+    padding-inline: calc(var(--frame-gap) + 4px);
+  }
+
+  .cols {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .brands {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 460px) {
+  .cols {
+    grid-template-columns: 1fr;
+  }
+
+  .bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
