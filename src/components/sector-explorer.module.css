@@ -5,7 +5,7 @@
   display: grid;
   grid-template-columns: minmax(240px, 3fr) minmax(0, 10fr);
   gap: clamp(32px, 5vw, 88px);
-  padding: 0 calc(var(--frame-gap) + var(--inset));
+  padding: 0 var(--page-x);
 }
 
 /* ---------- Sol: sektörler ---------- */

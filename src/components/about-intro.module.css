@@ -1,7 +1,7 @@
 .section {
   --inset: clamp(20px, 4vw, 64px);
   --gap: 14px;
-  padding: var(--section-space) calc(var(--frame-gap) + var(--inset)) 0;
+  padding: var(--section-space) var(--page-x) 0;
   overflow: clip;
 }
 

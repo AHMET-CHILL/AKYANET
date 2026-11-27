@@ -16,11 +16,11 @@ import { familyBySlug } from "@/lib/solutions";
 import brand from "../markalar/[slug]/page.module.css";
 import refPage from "../referanslar/[durum]/[slug]/page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, ORG_ID, webPage } from "@/lib/schema";
 
-export const metadata: Metadata = {
-  title: "Hakkımızda | AKYA Group",
-  description: about.lead,
-};
+export const metadata: Metadata = pageMeta({ title: "Hakkımızda | AKYA Group", description: about.lead, path: "/hakkimizda" });
 
 const SECTIONS = [
   { id: "yaklasim", label: "Yaklaşımımız" },
@@ -44,6 +44,12 @@ export default function AboutPage() {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage("/hakkimizda", "Hakkımızda", about.lead, "AboutPage", { about: { "@id": ORG_ID } }),
+            breadcrumb([["Hakkımızda", "/hakkimizda"]]),
+          )}
+        />
         <section className={brand.hero}>
           <div className={brand.frame}>
             <Image src="/brand/akya-veri-merkezi.jpg" alt="" fill priority quality={90} sizes="100vw" className={brand.img} />

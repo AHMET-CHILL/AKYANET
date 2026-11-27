@@ -10,13 +10,17 @@ import { subGroups } from "@/lib/solution-menu";
 import { familyBySlug, solutionFamilies, solutionGroups } from "@/lib/solutions";
 import fam from "./[slug]/page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
+import { ClosingBackdrop } from "@/components/closing-backdrop";
 
 /* Başlık ve giriş cümlesi canlı sitedeki /cozumler sayfasıyla aynı */
 const TITLE = "Dijital altyapıdan sürdürülebilirlik analizine uçtan uca çözümler";
 const LEAD =
   "Akya, kritik tesis mühendisliği, dijital altyapı ve sürdürülebilirlik başlıklarını ölçülebilir proje çıktılarıyla ele alır.";
 
-export const metadata: Metadata = { title: "Çözümler | AKYA Group", description: LEAD };
+export const metadata: Metadata = pageMeta({ title: "Çözümler | AKYA Group", description: LEAD, path: "/cozumler" });
 
 const GROUP_IDS = ["dijital-altyapilar", "kritik-tesis-muhendisligi", "surdurulebilirlik-ve-analiz"];
 
@@ -46,6 +50,7 @@ export default function SolutionsPage() {
     <>
       <SiteHeader />
       <main>
+        <JsonLd data={graph(webPage("/cozumler", "Çözümler", LEAD, "CollectionPage"), breadcrumb([["Çözümler", "/cozumler"]]))} />
         <SolutionsDirectory groups={groups} title={TITLE} lead={LEAD} total={total} />
 
         <section className={fam.block} aria-labelledby="sektor-baslik">
@@ -105,6 +110,7 @@ export default function SolutionsPage() {
 
         <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
           <div className={fam.closing}>
+            <ClosingBackdrop />
             <div>
               <h2 id="kapanis-baslik" className={fam.closingTitle}>
                 Aradığınız çözümü birlikte belirleyelim

@@ -1,16 +1,33 @@
 import type { RingItem } from "@/components/hero-scene";
 import { brandBySlug } from "./brands";
+import { GLOBAL_HERO, GLOBAL_PATH, globalCountries } from "./global";
 
 /**
- * Marka görselleri: hero'daki marka şeridi ve footer'daki kapanış şeridi.
+ * Hero'daki dönen şeridin kartları: marka görselleri ve AKYA Global.
  */
 const [hekimhan, ankasera, noa, mdb, bozok] = (
   ["hekimhan-dijital", "ankasera", "noa-teknoloji", "mdb-medikal", "bozok-dijital"] as const
-).map((slug) => ({ brand: brandBySlug(slug)! }));
+).map((slug) => {
+  const brand = brandBySlug(slug)!;
+  return { brand, name: brand.name, field: brand.field, href: `/markalar/${slug}`, hero: brand.hero };
+});
+
+/**
+ * AKYA Global: yurt dışı işler. Görsel, Natural Earth verisinden çizilen
+ * Türkiye'ye dönük bir dünya küresi (düz resim): proje yapılan ülkeler mavi,
+ * Türkiye turkuaz, Ankara'dan 15 ülkeye büyük daire yayları.
+ */
+const global = {
+  name: "AKYA Global",
+  field: `${globalCountries.length} ülkede yurt dışı projeler`,
+  href: GLOBAL_PATH,
+  hero: GLOBAL_HERO,
+};
 
 // Aynı marka yan yana gelmeyecek sırada; halka kapandığında da (son → ilk) tekrar etmez.
 export const brandCards: RingItem[] = [
   { ...hekimhan, src: "/markalar/hekimhan-tarla.webp", alt: "Tarlada çalışan tarım makineleri" },
+  { ...global, src: "/markalar/akya-global-kure.jpg", alt: "Ankara'dan proje yapılan ülkelere yaylar çizilmiş dünya küresi" },
   { ...noa, src: "/markalar/noa-ruzgar.jpg", alt: "Rüzgâr türbini" },
   { ...ankasera, src: "/markalar/ankasera-sulama.png", alt: "Sulanan tarlada iki uzman" },
   { ...bozok, src: "/projeler/rtuk-koridor.jpeg", alt: "RTÜK veri merkezi koridoru" },

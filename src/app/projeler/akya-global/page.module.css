@@ -1,0 +1,119 @@
+/* AKYA Global: çerçevenin üstündeki yazılar (çerçeve: components/global-hero) */
+
+.intro {
+  max-width: 40em;
+}
+
+/* Sağ: rakamlar ve düğmeler */
+.side {
+  display: grid;
+  justify-items: start;
+}
+
+.crumbs {
+  margin: 0 0 14px;
+  font-size: 15px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.crumbs a {
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-decoration-color: rgb(255 255 255 / 0.4);
+  text-underline-offset: 4px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 76px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.04em;
+}
+
+.lead {
+  max-width: 34em;
+  margin: 14px 0 0;
+  font-size: clamp(16px, 1.5vw, 19px);
+  line-height: 1.55;
+  color: rgb(255 255 255 / 0.82);
+  text-wrap: pretty;
+}
+
+.lead strong {
+  font-weight: 600;
+  color: #fff;
+}
+
+/* Rakamlar: iki sütun, sayı ve altında açıklaması */
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, max-content);
+  gap: 18px clamp(20px, 2.4vw, 36px);
+  margin: 0;
+}
+
+.stats div {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 4px;
+  padding-left: 14px;
+  border-left: 2px solid #0ad5c2;
+}
+
+.stats dd {
+  margin: 0;
+  font-size: clamp(26px, 2.6vw, 36px);
+  line-height: 1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.stats dt {
+  font-size: 14px;
+  color: rgb(255 255 255 / 0.72);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: clamp(22px, 4vh, 32px);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  height: 48px;
+  padding: 0 22px;
+  border-radius: var(--radius-btn);
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.primary {
+  background: #fff;
+  color: var(--ink);
+}
+
+.primary:hover {
+  background: #e7fbf8;
+}
+
+.secondary {
+  border: 1px solid rgb(255 255 255 / 0.4);
+  color: #fff;
+}
+
+.secondary:hover {
+  border-color: #fff;
+}
+
+@media (max-width: 960px) {
+  .stats {
+    grid-template-columns: repeat(2, max-content);
+  }
+}

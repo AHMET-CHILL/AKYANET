@@ -19,8 +19,25 @@
   --frame-gap: clamp(12px, 2vw, 28px);
   --frame-radius: clamp(20px, 2.6vw, 36px);
 
+  /*
+   * Sayfa çerçevesi: içerik (ve menü) en fazla --content-max genişliğinde,
+   * ekranın ortasında durur; dar ekranda kenar boşluğu çerçeve aralığı + iç
+   * pay. Ekran genişliğinden (vw) hesaplanır; böylece menü, bölümler ve
+   * çerçeve içleri hangi kapsayıcıda olursa olsun aynı çizgiden başlar.
+   */
+  --content-max: 1240px;
+  --page-x: max(calc(var(--frame-gap) + clamp(20px, 4vw, 64px)), calc((100vw - var(--content-max)) / 2));
+  /* Tam genişlikteki çerçevelerin (hero, kapanış) içindeki yazı: sayfa çerçevesiyle aynı hizada */
+  --frame-x: calc(var(--page-x) - var(--frame-gap));
+
   /* Ana sayfa bölümleri arası tek ölçü: her bölüm bir öncekinden bu kadar sonra başlar */
   --section-space: clamp(64px, 9vh, 104px);
+}
+
+@media (max-width: 560px) {
+  :root {
+    --page-x: calc(var(--frame-gap) + 4px);
+  }
 }
 
 *,

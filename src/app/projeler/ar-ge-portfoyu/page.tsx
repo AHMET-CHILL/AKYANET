@@ -8,11 +8,18 @@ import { rndBrandLink, rndGroupId, rndPortfolio } from "@/lib/catalog";
 import fam from "../../cozumler/[slug]/page.module.css";
 import base from "../page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
 
 const LEAD =
   "Grup şirketlerimizle birlikte yürüttüğümüz Ar-Ge ve ürün geliştirme projeleri; hangi teknolojinin hangi sektörde işe yaradığı.";
 
-export const metadata: Metadata = { title: "Ar-Ge portföyü | AKYA Group", description: LEAD };
+export const metadata: Metadata = pageMeta({
+  title: "Ar-Ge portföyü | AKYA Group",
+  description: LEAD,
+  path: "/projeler/ar-ge-portfoyu",
+});
 
 const count = rndPortfolio.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
 
@@ -26,6 +33,15 @@ export default function RndPage() {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage("/projeler/ar-ge-portfoyu", "Ar-Ge portföyü", LEAD, "CollectionPage"),
+            breadcrumb([
+              ["Projeler", "/projeler"],
+              ["Ar-Ge portföyü", "/projeler/ar-ge-portfoyu"],
+            ]),
+          )}
+        />
         <section className={base.head} aria-labelledby="arge-baslik">
           <p className={base.crumbs}>
             <Link href="/projeler">Projeler</Link> / Ar-Ge portföyü

@@ -2,7 +2,7 @@
 
 .head {
   --inset: clamp(20px, 4vw, 64px);
-  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) clamp(36px, 6vh, 64px);
+  padding: clamp(48px, 9vh, 104px) var(--page-x) clamp(36px, 6vh, 64px);
 }
 
 .title {

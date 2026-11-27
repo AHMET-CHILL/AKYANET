@@ -6,13 +6,12 @@
   z-index: 10;
   background: rgb(255 255 255 / 0.92);
   backdrop-filter: saturate(1.4) blur(12px);
-  -webkit-backdrop-filter: saturate(1.4) blur(12px);
 }
 
 .inner {
   display: flex;
   gap: clamp(18px, 2.6vw, 40px);
-  margin: 0 calc(var(--frame-gap) + clamp(20px, 4vw, 64px));
+  margin: 0 var(--page-x);
   overflow-x: auto;
   border-bottom: 1px solid var(--line);
   scrollbar-width: none;

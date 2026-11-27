@@ -16,6 +16,10 @@ import { familyBySlug } from "@/lib/solutions";
 import fam from "../../cozumler/[slug]/page.module.css";
 import dir from "../../cozumler/page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
+import { ClosingBackdrop } from "@/components/closing-backdrop";
 
 type Params = Promise<{ slug: string }>;
 
@@ -33,7 +37,7 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { sector, detail } = await load(params);
-  return { title: `${sector.name} | AKYA Group`, description: detail.lead };
+  return pageMeta({ title: `${sector.name} | AKYA Group`, description: detail.lead, path: `/sektorler/${sector.slug}` });
 }
 
 /*
@@ -55,6 +59,17 @@ export default async function SectorPage({ params }: { params: Params }) {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(`/sektorler/${sector.slug}`, sector.name, detail.lead, "WebPage", {
+              about: { "@type": "Thing", name: sector.name },
+            }),
+            breadcrumb([
+              ["Sektörler", "/sektorler"],
+              [sector.name, `/sektorler/${sector.slug}`],
+            ]),
+          )}
+        />
         {/* Açılış: solda sektör, sağda haritanın bu sektöre ait satırı (8 alan) */}
         <section className={styles.top} aria-labelledby="sektor-baslik">
           <div className={styles.topText}>
@@ -177,6 +192,7 @@ export default async function SectorPage({ params }: { params: Params }) {
 
         <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
           <div className={fam.closing}>
+            <ClosingBackdrop />
             <div>
               <h2 id="kapanis-baslik" className={fam.closingTitle}>
                 {detail.cta}

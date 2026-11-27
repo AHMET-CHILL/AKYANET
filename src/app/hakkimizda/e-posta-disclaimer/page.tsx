@@ -4,8 +4,15 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { emailDisclaimer } from "@/lib/about";
 import styles from "../page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
 
-export const metadata: Metadata = { title: `${emailDisclaimer.title} | AKYA Group`, description: emailDisclaimer.lead };
+export const metadata: Metadata = pageMeta({
+  title: `${emailDisclaimer.title} | AKYA Group`,
+  description: emailDisclaimer.lead,
+  path: "/hakkimizda/e-posta-disclaimer",
+});
 
 /* Canlıdaki /hakkimizda/e-posta-disclaimer sayfası, aynı adres ve metin */
 export default function EmailDisclaimerPage() {
@@ -13,6 +20,15 @@ export default function EmailDisclaimerPage() {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage("/hakkimizda/e-posta-disclaimer", emailDisclaimer.title, emailDisclaimer.lead),
+            breadcrumb([
+              ["Hakkımızda", "/hakkimizda"],
+              [emailDisclaimer.title, "/hakkimizda/e-posta-disclaimer"],
+            ]),
+          )}
+        />
         <article className={styles.doc}>
           <p className={styles.crumbs}>
             <Link href="/hakkimizda">Hakkımızda</Link>

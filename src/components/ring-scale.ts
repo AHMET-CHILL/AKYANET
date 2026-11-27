@@ -99,7 +99,7 @@ export class RingScale {
       const v = vis(a, p.x);
       if (v <= 0.002) continue;
       // k * minor = kart merkezi + yarım adım → kartların tam arası
-      const phase = (((k % 6) + 6) % 6);
+      const phase = ((k % 6) + 6) % 6;
       const major = phase === 3;
       const mid = phase === 0;
       const len = (major ? 16 : mid ? 9 : 5) * p.s;
@@ -110,6 +110,39 @@ export class RingScale {
       ctx.stroke();
     }
   }
+}
+
+/**
+ * Büyük çentiklerin (kartların tam arası) ekran noktaları: çentiğe asılan
+ * küçük kartlar için. `slots`: hangi aralıklar (j: j. kart ile sonrakinin arası).
+ * Görünürlük ve ölçek, çizgilerinkiyle aynı hesaptan gelir.
+ */
+export function scaleAnchors(
+  g: RingGeometry,
+  wave: number,
+  alpha: number,
+  size: { w: number },
+  slots: number[],
+): { j: number; x: number; y: number; s: number; v: number; a: number }[] {
+  const { cx, cy, R, P, step, offset, cardH, edge } = g;
+  const reach = Math.min(edge, 1.9);
+  const floorY = cardH / 2 + Math.max(18, cardH * 0.1);
+  const out = [];
+  for (const j of slots) {
+    // Açıyı (-π, π] aralığına getir: halkanın görünen yüzü
+    let a = (j + 0.5) * step - offset;
+    a = Math.atan2(Math.sin(a), Math.cos(a));
+    if (Math.abs(a) > reach) continue;
+    const sc = P / (P - (R - R * Math.cos(a)));
+    const x = cx + R * Math.sin(a) * sc;
+    const y = cy + floorY * sc + 16 * sc; // büyük çentiğin ucu
+    const screen = smoothstep(-20, 90, x) * (1 - smoothstep(size.w - 90, size.w + 20, x));
+    const intro = smoothstep(0, 0.5, wave - Math.abs(a));
+    const far = 1 - smoothstep(reach - 0.5, reach, Math.abs(a));
+    const v = screen * intro * far * alpha;
+    if (v > 0.01) out.push({ j, x, y, s: sc, v, a });
+  }
+  return out;
 }
 
 function smoothstep(a: number, b: number, v: number) {

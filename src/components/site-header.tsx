@@ -11,6 +11,8 @@ import { sectorGroups, sectors } from "@/lib/sectors";
 import { subGroups } from "@/lib/solution-menu";
 import { familyBySlug, solutionFamilies, solutionGroups } from "@/lib/solutions";
 import { AkyaLogo } from "./akya-logo";
+import { SiteSearch } from "./site-search";
+import { GLOBAL_PATH, globalCountries, globalProjects } from "@/lib/global";
 import styles from "./site-header.module.css";
 
 type Menu = "cozumler" | "sektorler" | "markalar" | "projeler";
@@ -115,6 +117,20 @@ const MENUS: Record<Menu, { label: string; groups: Group[] }> = {
               ],
             };
           }),
+      },
+      {
+        title: "Yurt dışı",
+        entries: [
+          {
+            key: "global",
+            name: "AKYA Global",
+            href: GLOBAL_PATH,
+            text: "Türkiye dışında Avrupa, Orta Doğu, Afrika ve Amerika'da yürüttüğümüz projeler.",
+            image: "/markalar/akya-global-kure.jpg",
+            meta: `${globalCountries.length} ülke`,
+            links: [{ title: null, links: globalProjects.map((p) => ({ name: `${p.client}: ${p.title}`, href: p.href! })) }],
+          },
+        ],
       },
       {
         title: "Veri merkezi",
@@ -303,6 +319,12 @@ export function SiteHeader() {
         </nav>
 
         <div className={styles.actions}>
+          <SiteSearch
+            onOpen={() => {
+              close();
+              setSheet(false);
+            }}
+          />
           <Link href="/iletisim" className={styles.cta} onClick={close}>
             Projenizi konuşalım
           </Link>

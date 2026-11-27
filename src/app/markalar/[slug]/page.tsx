@@ -10,6 +10,9 @@ import { brandDetails } from "@/lib/brand-details";
 import { brandBySlug, brands } from "@/lib/brands";
 import fam from "../../cozumler/[slug]/page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
+import { absolute, pageMeta } from "@/lib/site";
 
 export function generateStaticParams() {
   return brands.map((b) => ({ slug: b.slug }));
@@ -17,13 +20,22 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/markalar/[slug]">): Promise<Metadata> {
   const brand = brandBySlug((await params).slug);
-  return brand ? { title: `${brand.name} | AKYA Group`, description: brand.summary } : {};
+  return brand
+    ? pageMeta({
+        title: `${brand.name} | AKYA Group`,
+        description: brand.summary,
+        path: `/markalar/${brand.slug}`,
+        image: brand.hero,
+      })
+    : {};
 }
 
 /*
  * Marka sayfası: ana sayfadaki (veya /markalar'daki) kart bu çerçeveye büyür.
- * Çerçeveden sonra: markanın kendi cümlesi (sitesinden alıntı), faaliyet
- * alanları, görseller, sitesine bağlantı, diğer markalar, kapanış.
+ * Çerçeveden sonra: künye (logo, alan, site, grup), markanın kendi cümlesi
+ * (sitesinden alıntı), faaliyet alanları, görseller, diğer markalar ve
+ * markaya göre kapanış (fotoğrafı arka planda, önce kendi sitesi).
+ * Markanın logodan alınan rengi (--accent) yalnız süs çizgilerinde.
  * Menü, beyaz boşluk ve lacivert çerçeve adresten bağımsızdır; gezinmede anında açılır.
  * Adrese bağlı içerik (params) Suspense içinde çerçeveye akar.
  */
@@ -42,6 +54,7 @@ export default function BrandPage({ params }: PageProps<"/markalar/[slug]">) {
         </section>
         <Suspense fallback={null}>
           <BrandStory params={params} />
+          <BrandSchema params={params} />
         </Suspense>
       </main>
       <SiteFooter />
@@ -83,7 +96,40 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
   const others = brands.filter((b) => b.slug !== brand.slug);
 
   return (
-    <>
+    <div style={{ "--accent": brand.accent } as React.CSSProperties}>
+      {/* Künye: markanın logosu ve kısa bilgileri */}
+      <section className={styles.identity} aria-label={`${brand.name} künyesi`}>
+        <div className={styles.logoTile}>
+          <Image
+            src={brand.logo.src}
+            alt={`${brand.name} logosu`}
+            width={brand.logo.width}
+            height={brand.logo.height}
+            sizes="260px"
+          />
+        </div>
+        <dl className={styles.facts}>
+          <div>
+            <dt>Alan</dt>
+            <dd>{brand.field}</dd>
+          </div>
+          <div>
+            <dt>Web sitesi</dt>
+            <dd>
+              <a href={brand.site} target="_blank" rel="noopener noreferrer">
+                {host}
+              </a>
+            </dd>
+          </div>
+          <div>
+            <dt>Grup</dt>
+            <dd>
+              <Link href="/markalar">AKYA Group</Link>
+            </dd>
+          </div>
+        </dl>
+      </section>
+
       {detail?.quote && (
         <section className={fam.intro} aria-labelledby="marka-baslik">
           <h2 id="marka-baslik" className={fam.introTitle}>
@@ -129,20 +175,6 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
         </section>
       )}
 
-      <section className={fam.block} aria-labelledby="site-baslik">
-        <div className={styles.site}>
-          <div>
-            <h2 id="site-baslik" className={styles.siteTitle}>
-              {brand.name} hakkında daha fazlası
-            </h2>
-            <p className={styles.siteText}>Ürünler, projeler ve iletişim bilgileri markanın kendi sitesinde.</p>
-          </div>
-          <a href={brand.site} target="_blank" rel="noopener noreferrer" className={fam.primary}>
-            {host} adresine gidin
-          </a>
-        </div>
-      </section>
-
       <section className={fam.block} aria-labelledby="diger-baslik">
         <h2 id="diger-baslik" className={fam.blockTitle}>
           Diğer markalarımız
@@ -150,27 +182,61 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
         <BrandCards brands={others} size="small" />
       </section>
 
+      {/* Kapanış markaya göre: arka planda markanın fotoğrafı, önce kendi sitesi */}
       <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
-        <div className={fam.closing}>
+        <div className={`${fam.closing} ${styles.closing}`}>
+          <div data-backdrop>
+            <Image src={brand.hero} alt="" fill sizes="100vw" className={styles.closingImg} />
+          </div>
           <div>
             <h2 id="kapanis-baslik" className={fam.closingTitle}>
-              Projenizi birlikte değerlendirelim
+              {brand.name} hakkında daha fazlası
             </h2>
             <p className={fam.closingText}>
-              Saha ihtiyacınızı, mevcut altyapınızı ve hedeflerinizi birlikte değerlendirerek uygulanabilir çözüm kapsamını
-              oluşturalım.
+              Ürünler, projeler ve iletişim bilgileri markanın kendi sitesinde. Projeniz için AKYA ile de görüşebilirsiniz.
             </p>
           </div>
           <div className={fam.closingActions}>
-            <Link href="/iletisim" className={fam.primary}>
-              Projenizi konuşalım
-            </Link>
-            <a href="tel:+903125112222" className={fam.phone}>
-              0312 511 22 22
+            <a href={brand.site} target="_blank" rel="noopener noreferrer" className={fam.primary}>
+              {host} adresine gidin
             </a>
+            <Link href="/iletisim" className={fam.phone} data-plain="">
+              AKYA ile görüşün
+            </Link>
           </div>
         </div>
       </section>
-    </>
+    </div>
+  );
+}
+
+/**
+ * Marka sayfasının yapılandırılmış verisi. Marka ayrı bir kuruluş olarak,
+ * kendi sitesiyle verilir; AKYA Group ile hukuki ilişkisi (bağlı şirket mi,
+ * marka mı) teyit edilmediği için ilişki alanı yok.
+ */
+async function BrandSchema({ params }: { params: PageProps<"/markalar/[slug]">["params"] }) {
+  const brand = brandBySlug((await params).slug);
+  if (!brand) return null;
+  const path = `/markalar/${brand.slug}`;
+  return (
+    <JsonLd
+      data={graph(
+        webPage(path, brand.name, brand.summary, "WebPage", { about: { "@id": `${absolute(path)}#brand` } }),
+        {
+          "@type": "Organization",
+          "@id": `${absolute(path)}#brand`,
+          name: brand.name,
+          description: brand.summary,
+          url: brand.site,
+          image: absolute(brand.hero),
+          knowsAbout: brand.field,
+        },
+        breadcrumb([
+          ["Markalar", "/markalar"],
+          [brand.name, path],
+        ]),
+      )}
+    />
   );
 }

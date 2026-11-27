@@ -1,0 +1,223 @@
+/* Yurt dışı işler: proje kartları ve diğer işler */
+
+/* ---------- Büyük harita ---------- */
+
+.mapBox {
+  --cut: 34px;
+  position: relative;
+  padding: clamp(12px, 2vw, 28px);
+  border-radius: 6px;
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.mapBox::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1.5px),
+    var(--akya) calc(50% - 1.5px),
+    var(--akya) 50%,
+    transparent 50%
+  );
+}
+
+.map {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: hidden;
+}
+
+.land {
+  fill: #dde3ee;
+  stroke: var(--mist);
+  stroke-width: 0.7;
+  transition: fill 0.25s ease;
+}
+
+.land[data-on] {
+  fill: #b7c6ee;
+}
+
+.land[data-tr] {
+  fill: #0ad5c2;
+}
+
+/* Bir proje seçiliyken: onun ülkeleri koyu mavi, diğer ülkeler söner */
+.mapBox[data-hot] .land[data-on] {
+  fill: #d3dcf1;
+}
+
+.mapBox[data-hot] .land[data-lit] {
+  fill: var(--akya);
+}
+
+.arc {
+  fill: none;
+  stroke: var(--akya);
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  opacity: 0.28;
+  vector-effect: non-scaling-stroke;
+  transition:
+    opacity 0.25s ease,
+    stroke-width 0.25s ease;
+}
+
+.mapBox[data-hot] .arc {
+  opacity: 0.08;
+}
+
+.mapBox[data-hot] .arc[data-lit] {
+  opacity: 1;
+  stroke-width: 2.2;
+}
+
+.home {
+  fill: var(--navy);
+  stroke: #ffffff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+/* Numaralı işaret: lacivert daire, seçiliyken Akya mavisi ve büyük */
+.mark {
+  cursor: pointer;
+}
+
+.mark circle {
+  fill: var(--navy);
+  stroke: #ffffff;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    fill 0.2s ease,
+    transform 0.2s ease;
+}
+
+.mark text {
+  fill: #ffffff;
+  font-size: 11px;
+  font-weight: 650;
+  text-anchor: middle;
+  dominant-baseline: central;
+  pointer-events: none;
+}
+
+.mark[data-lit] circle,
+.mark:focus-visible circle {
+  fill: var(--akya);
+  transform: scale(1.25);
+}
+
+/* ---------- Numaralı liste ---------- */
+
+.list {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
+  column-gap: clamp(20px, 3vw, 40px);
+  margin: clamp(20px, 3vh, 28px) 0 0;
+  padding: 0;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  margin: 0 -10px;
+  padding: 12px 10px;
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.item[data-lit] {
+  background: var(--mist);
+}
+
+.num {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--navy);
+  font-size: 13px;
+  font-weight: 650;
+  color: #ffffff;
+  transition: background-color 0.15s ease;
+}
+
+.item[data-lit] .num {
+  background: var(--akya);
+}
+
+.text {
+  display: grid;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}
+
+.item[data-lit] .title {
+  color: var(--akya);
+}
+
+.meta,
+.where {
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--ink-soft);
+}
+
+.client {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--ink);
+}
+
+.worksTitle {
+  margin: clamp(40px, 6vh, 56px) 0 4px;
+  font-size: 20px;
+  font-weight: 650;
+}
+
+/* Diğer işler: üç sütun, sade satırlar */
+.works {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  column-gap: 16px;
+  margin: 0;
+  padding: 0;
+}
+
+.works li {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  padding: 14px 0;
+  border-top: 1px solid var(--line);
+}
+
+.workTitle {
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+}

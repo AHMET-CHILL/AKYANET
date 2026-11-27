@@ -92,7 +92,7 @@ export function cardToHero({ card, radius, model, snapshot, heroSnapshot, text, 
     return e;
   };
   const textBox = document.createElement("div");
-  Object.assign(textBox.style, { padding: "0 clamp(20px, 4vw, 64px) clamp(28px, 7vh, 80px)" });
+  Object.assign(textBox.style, { padding: "0 var(--frame-x) clamp(28px, 7vh, 80px)" });
   const actions = document.createElement("div");
   Object.assign(actions.style, { display: "flex", alignItems: "center", gap: "18px", marginTop: "28px" });
   actions.append(

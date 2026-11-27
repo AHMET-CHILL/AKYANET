@@ -9,6 +9,10 @@ import { subGroups } from "@/lib/solution-menu";
 import { familyBySlug, solutionFamilies } from "@/lib/solutions";
 import fam from "../page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, service, webPage } from "@/lib/schema";
+import { ClosingBackdrop } from "@/components/closing-backdrop";
 
 type Params = Promise<{ slug: string; sub: string }>;
 
@@ -27,10 +31,12 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { family, item, detail } = await load(params);
-  return {
+  return pageMeta({
     title: `${item.title} | ${family.name} | AKYA Group`,
     description: detail.lead,
-  };
+    path: `/cozumler/${family.slug}/${item.slug}`,
+    image: family.image,
+  });
 }
 
 /*
@@ -47,6 +53,17 @@ export default async function SolutionSubPage({ params }: { params: Params }) {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(`/cozumler/${family.slug}/${item.slug}`, item.title, detail.lead),
+            service(`/cozumler/${family.slug}/${item.slug}`, item.title, detail.lead, family.name),
+            breadcrumb([
+              ["Çözümler", "/cozumler"],
+              [family.name, `/cozumler/${family.slug}`],
+              [item.title, `/cozumler/${family.slug}/${item.slug}`],
+            ]),
+          )}
+        />
         <section className={fam.hero}>
           <div className={`${fam.frame} ${styles.frame}`}>
             <div className={fam.text}>
@@ -170,6 +187,7 @@ export default async function SolutionSubPage({ params }: { params: Params }) {
 
         <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
           <div className={fam.closing}>
+            <ClosingBackdrop />
             <div>
               <h2 id="kapanis-baslik" className={fam.closingTitle}>
                 Bu çözümü projenize uyarlayalım

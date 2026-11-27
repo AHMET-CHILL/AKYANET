@@ -11,6 +11,10 @@ import { familyBySlug } from "@/lib/solutions";
 import fam from "../../cozumler/[slug]/page.module.css";
 import brand from "../../markalar/[slug]/page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { article, breadcrumb, graph, webPage } from "@/lib/schema";
+import { isoDate } from "@/lib/site-index";
 
 type Params = Promise<{ slug: string }>;
 
@@ -26,7 +30,14 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const a = await load(params);
-  return { title: `${a.title} | Teknik İçgörüler | AKYA Group`, description: a.lead };
+  return pageMeta({
+    title: `${a.title} | Teknik İçgörüler | AKYA Group`,
+    description: a.lead,
+    path: `/teknik-icgoruler/${a.slug}`,
+    image: a.cover,
+    type: "article",
+    published: isoDate(a.date),
+  });
 }
 
 /*
@@ -44,6 +55,22 @@ export default async function InsightPage({ params }: { params: Params }) {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(`/teknik-icgoruler/${a.slug}`, a.title, a.lead),
+            article(`/teknik-icgoruler/${a.slug}`, {
+              headline: a.title,
+              description: a.lead,
+              image: a.cover,
+              date: isoDate(a.date),
+              section: a.tag,
+            }),
+            breadcrumb([
+              ["Teknik İçgörüler", "/teknik-icgoruler"],
+              [a.title, `/teknik-icgoruler/${a.slug}`],
+            ]),
+          )}
+        />
         <section className={brand.hero}>
           <div className={brand.frame}>
             <Image src={a.cover} alt="" fill priority quality={90} sizes="100vw" className={brand.img} />

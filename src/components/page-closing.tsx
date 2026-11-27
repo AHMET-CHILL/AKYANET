@@ -1,11 +1,13 @@
 import Link from "next/link";
 import fam from "@/app/cozumler/[slug]/page.module.css";
+import { ClosingBackdrop } from "@/components/closing-backdrop";
 
 /** Sayfaların son bölümü: lacivert kapanış, iletişim ve telefon */
 export function PageClosing({ title, text, action = "Projenizi konuşalım" }: { title: string; text: string; action?: string }) {
   return (
     <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
       <div className={fam.closing}>
+        <ClosingBackdrop />
         <div>
           <h2 id="kapanis-baslik" className={fam.closingTitle}>
             {title}

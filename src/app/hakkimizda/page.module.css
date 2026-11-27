@@ -9,7 +9,7 @@
 .section {
   --inset: clamp(20px, 4vw, 64px);
   scroll-margin-top: 130px;
-  padding: clamp(64px, 11vh, 120px) calc(var(--frame-gap) + var(--inset)) 0;
+  padding: clamp(64px, 11vh, 120px) var(--page-x) 0;
 }
 
 /* Solda başlık, sağda metin */
@@ -214,7 +214,7 @@
 .doc {
   --inset: clamp(20px, 4vw, 64px);
   max-width: 860px;
-  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+  padding: clamp(48px, 9vh, 104px) var(--page-x) 0;
 }
 
 .crumbs {

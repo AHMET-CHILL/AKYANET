@@ -3,10 +3,11 @@
 import type { Ref } from "react";
 import { contact } from "@/lib/contact";
 import { ContactFlow } from "./contact-flow";
+import { SocialLinks } from "./social-links";
 import styles from "./contact-block.module.css";
 
 /**
- * İletişim bilgileri: adres, e-posta, telefon. Ana sayfadaki geçişte haritanın
+ * İletişim bilgileri: adres, e-posta, telefon ve sosyal hesaplar. Ana sayfadaki geçişte haritanın
  * Ankara halkası adres işaretine dönüşüp buradaki boş yere oturur; bu yüzden
  * adres simgesi dışarıdan verilebilir (pinSlot: işaretin oturacağı yer).
  */
@@ -47,6 +48,20 @@ export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
           <a className={styles.value} href={contact.phoneHref}>
             {contact.phone}
           </a>
+        </span>
+      </li>
+      <li>
+        <span className={styles.icon}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M8.5 13.5 15.5 17M15.5 7l-7 3.5" />
+            <circle cx="6" cy="12" r="2.5" />
+            <circle cx="18" cy="5.5" r="2.5" />
+            <circle cx="18" cy="18.5" r="2.5" />
+          </svg>
+        </span>
+        <span>
+          <span className={styles.label}>Bizi takip edin</span>
+          <SocialLinks labels className={styles.social} />
         </span>
       </li>
     </ul>

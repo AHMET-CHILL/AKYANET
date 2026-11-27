@@ -7,6 +7,9 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { referenceGroups, references, statusSlug } from "@/lib/references";
 import styles from "../page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
 
 type Params = Promise<{ durum: string }>;
 
@@ -23,7 +26,7 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const g = await load(params);
-  return { title: `${g.title} | Referanslar | AKYA Group`, description: g.text };
+  return pageMeta({ title: `${g.title} | Referanslar | AKYA Group`, description: g.text, path: `/referanslar/${g.slug}` });
 }
 
 /* Canlıdaki /referanslar/tamamlanan ve /referanslar/devam-eden adresleri: yalnız o durumdaki projeler */
@@ -33,6 +36,15 @@ export default async function ReferenceGroupPage({ params }: { params: Params })
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(`/referanslar/${g.slug}`, g.title, g.text, "CollectionPage"),
+            breadcrumb([
+              ["Referanslar", "/referanslar"],
+              [g.title, `/referanslar/${g.slug}`],
+            ]),
+          )}
+        />
         <section className={styles.head} aria-labelledby="grup-baslik">
           <p className={styles.crumbs}>
             <Link href="/referanslar">Referanslar</Link>

@@ -138,6 +138,20 @@ export class CardModels {
     });
   }
 
+  /**
+   * Önceden ısıtma: modeli küçük bir alanda bir kez çizer. Gölge ve malzeme
+   * gölgelendiricileri ilk çizimde derlenir; bu, kaydırma sırasında değil
+   * sayfa boştayken olsun diye çağrılır.
+   */
+  warm(slug: string) {
+    this.ensure(96, 128);
+    this.render(slug, 96, 128, 0, false, false);
+  }
+
+  get slugs() {
+    return [...this.entries.keys()];
+  }
+
   /** Modelin verilen boyutta bir karesini 2B tuvale çizer (geçişte ara görüntü olarak) */
   snapshot(slug: string, w: number, h: number, t: number) {
     this.ensure(w, h);

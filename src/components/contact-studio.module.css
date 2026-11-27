@@ -2,7 +2,7 @@
 
 .section {
   --inset: clamp(20px, 4vw, 64px);
-  padding: clamp(48px, 9vh, 104px) calc(var(--frame-gap) + var(--inset)) 0;
+  padding: clamp(48px, 9vh, 104px) var(--page-x) 0;
 }
 
 .head {
@@ -45,7 +45,83 @@
   padding-top: 4px;
 }
 
+/* Ofis: solda adres ve yol tarifi, sağda harita */
+.office {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: clamp(28px, 4vw, 72px);
+  align-items: center;
+  max-width: 1240px;
+  margin: clamp(64px, 11vh, 128px) auto 0;
+  padding-bottom: clamp(48px, 8vh, 96px);
+}
+
+.officeTitle {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 40px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+}
+
+.officeAddress {
+  max-width: 22em;
+  margin: 14px 0 0;
+  font-size: 18px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.directions {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  margin-top: 24px;
+  padding: 0 22px;
+  border-radius: var(--radius-btn);
+  background: var(--navy);
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.directions:hover {
+  background: var(--navy-hover);
+}
+
+.map {
+  --cut: 36px;
+  position: relative;
+  overflow: hidden;
+  height: clamp(320px, 52vh, 480px);
+  border-radius: var(--frame-radius);
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.map::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) 50%, transparent 50%);
+  pointer-events: none;
+}
+
+.map iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+
 @media (max-width: 900px) {
+  .office {
+    grid-template-columns: 1fr;
+  }
+
   .grid {
     grid-template-columns: 1fr;
   }

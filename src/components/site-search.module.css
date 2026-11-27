@@ -1,0 +1,593 @@
+/* Menüdeki arama: büyüteç ve onun çizgilerinden oluşan arama kutusu */
+
+/* ---------- Büyüteç ---------- */
+
+.trigger {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.trigger:hover,
+.trigger:focus-visible {
+  border-color: var(--akya);
+  color: var(--akya);
+}
+
+.triggerIcon,
+.fieldIcon {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  overflow: visible;
+}
+
+.triggerIcon [data-lens] {
+  transform-box: fill-box;
+  transform-origin: 40% 40%;
+}
+
+/* Üzerine gelince mercek bir kez sağa sola bakar */
+.trigger:hover .triggerIcon [data-lens] {
+  animation: scan 0.8s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
+@keyframes scan {
+  35% {
+    transform: translate(-1.5px, -1px) rotate(-12deg);
+  }
+  70% {
+    transform: translate(1px, 0.5px) rotate(6deg);
+  }
+}
+
+/* Kutu açıkken büyütecin çizgileri kutudadır: düğmede yalnız çerçeve kalır */
+.trigger[data-open] .triggerIcon {
+  visibility: hidden;
+}
+
+/* ---------- Örtü ---------- */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(72px, 18vh, 190px) 16px 24px;
+  background: rgb(14 26 58 / 0.38);
+  backdrop-filter: blur(12px);
+  overscroll-behavior: contain;
+}
+
+/* Büyüteçten kutuya dönüşen çizgiler; kutu belirince kaybolur */
+.morph {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.morph[data-on] {
+  visibility: visible;
+}
+
+.morph path {
+  fill: #ffffff;
+  fill-opacity: 0;
+  stroke: var(--akya);
+  stroke-width: 1.5;
+}
+
+.morph line {
+  stroke: var(--akya);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* ---------- Kutu ---------- */
+
+/* Gölge dış katmanda: kesik köşe (clip-path) gölgeyi de keserdi */
+.frame {
+  width: min(880px, 100%);
+  max-height: 100%;
+  filter: drop-shadow(0 30px 60px rgb(14 26 58 / 0.35));
+}
+
+.frame[data-hidden] {
+  opacity: 0;
+}
+
+.panel {
+  --cut: 24px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  max-height: min(72vh, 640px);
+  border-radius: 6px;
+  background: #ffffff;
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+/* Sitedeki kartlardaki gibi kesik köşede mavi çizgi */
+.panel::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1.5px),
+    var(--akya) calc(50% - 1.5px),
+    var(--akya) 50%,
+    transparent 50%
+  );
+  pointer-events: none;
+}
+
+.field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 40px 12px 24px;
+}
+
+/* Ayırıcı: büyütecin sapı buraya kayar */
+.field::after {
+  content: "";
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
+}
+
+.fieldIcon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--akya);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 52px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 20px;
+  color: var(--ink);
+  caret-color: var(--akya);
+  outline: none;
+}
+
+.input::placeholder {
+  color: #8a93a6;
+}
+
+.input::-webkit-search-cancel-button {
+  display: none;
+}
+
+/* Kapat: yalnız çarpı; kesik köşeden uzakta */
+.close {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.close:hover {
+  background: var(--mist);
+  color: var(--ink);
+}
+
+.close svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c9d0dd transparent;
+  scrollbar-gutter: stable;
+}
+
+.label {
+  margin: 0 0 6px;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+/* ---------- Boşken ---------- */
+
+.start {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 32px;
+  padding: 22px 24px 26px;
+}
+
+.sections {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sections a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-top: 1px solid var(--line);
+  border-radius: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.sections li:first-child a {
+  border-top-color: transparent;
+}
+
+.sections a:hover,
+.sections a:focus-visible {
+  background: var(--mist);
+}
+
+.secTitle {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.sections a:hover .secTitle {
+  color: var(--akya);
+}
+
+.secText {
+  font-size: 15px;
+  color: var(--ink-soft);
+  text-align: right;
+}
+
+.suggest {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.suggest button {
+  padding: 7px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 17px;
+  color: var(--akya);
+  text-align: left;
+  cursor: pointer;
+}
+
+.suggest button:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Sonuçlar ---------- */
+
+.empty {
+  margin: 0;
+  padding: 24px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.empty a {
+  color: var(--akya);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Solda liste, sağda seçili sonucun önizlemesi */
+.results {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  min-height: 500px; /* ok tuşlarıyla gezerken kutu boyu oynamasın */
+}
+
+.list {
+  padding: 10px 10px 14px;
+}
+
+.item {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  padding: 10px 14px;
+  border-radius: 4px;
+}
+
+.item::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 10px;
+  bottom: 10px;
+  width: 2px;
+  background: var(--akya);
+  transform: scaleY(0);
+  transition: transform 0.18s ease;
+}
+
+.item[data-active] {
+  background: var(--mist);
+}
+
+.item[data-active]::before {
+  transform: none;
+}
+
+.itemTitle {
+  overflow: hidden;
+  font-size: 16.5px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--ink);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.item[data-active] .itemTitle {
+  color: var(--akya);
+}
+
+/* Sonucun sitedeki yeri: Çözümler › DCIM Yazılımı */
+.itemCrumb {
+  overflow: hidden;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Açıklama dar ekranda görünür; genişte önizlemede */
+.itemDesc {
+  display: none;
+}
+
+/* Aranan harfler: turkuaz fosforlu kalem */
+.item mark,
+.previewTitle mark {
+  background: linear-gradient(transparent 58%, rgb(10 213 194 / 0.38) 58%, rgb(10 213 194 / 0.38) 92%, transparent 92%);
+  color: inherit;
+}
+
+.preview {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 22px 24px 22px;
+  border-left: 1px solid var(--line);
+  animation: preview 0.22s ease both;
+}
+
+@keyframes preview {
+  from {
+    opacity: 0;
+    transform: translateX(6px);
+  }
+}
+
+.previewCrumb {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.previewTitle {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+}
+
+.previewText {
+  display: -webkit-box;
+  margin: 2px 0 0;
+  overflow: hidden;
+  font-size: 15.5px;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+/* Alt sayfalar ya da kardeş sayfalar: ince çizgili kısa liste */
+.related {
+  margin-top: 14px;
+}
+
+.relatedHead {
+  margin: 0 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.related ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.related a {
+  display: block;
+  overflow: hidden;
+  padding: 7px 0;
+  border-top: 1px solid var(--line);
+  font-size: 15px;
+  color: var(--akya);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.related a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.relatedMore {
+  margin: 0;
+  padding-top: 7px;
+  border-top: 1px solid var(--line);
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.previewFoot {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: auto;
+  padding-top: 18px;
+}
+
+/* Sitedeki ana düğmeyle aynı: lacivert, köşesi hafif yuvarlak */
+.previewGo {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 4px;
+  background: var(--navy);
+  font-size: 15px;
+  font-weight: 600;
+  color: #ffffff;
+  transition: background-color 0.2s ease;
+}
+
+.previewGo:hover {
+  background: var(--akya);
+}
+
+.previewKey {
+  font-size: 14px;
+  color: var(--ink-soft);
+}
+
+.previewKey kbd {
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+@media (max-width: 860px) {
+  .results {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  .preview {
+    display: none;
+  }
+
+  .itemDesc {
+    display: -webkit-box;
+    overflow: hidden;
+    margin-top: 2px;
+    font-size: 15px;
+    line-height: 1.5;
+    color: var(--ink-soft);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+  }
+}
+
+/* ---------- Dar ekran ---------- */
+
+@media (max-width: 960px) {
+  .trigger {
+    width: 42px;
+    height: 42px;
+    border: 0;
+    background: rgb(14 26 58 / 0.05);
+  }
+}
+
+@media (max-width: 640px) {
+  .overlay {
+    padding: 10px;
+  }
+
+  .field {
+    padding: 8px 32px 8px 16px;
+  }
+
+  .field::after {
+    left: 16px;
+    right: 16px;
+  }
+
+  .input {
+    height: 48px;
+    font-size: 17px;
+  }
+
+  .start {
+    grid-template-columns: 1fr;
+    gap: 20px;
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger:hover .triggerIcon [data-lens] {
+    animation: none;
+  }
+}

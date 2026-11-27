@@ -6,10 +6,24 @@ import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import type { Brand } from "@/lib/brands";
 import { AkyaLogo } from "./akya-logo";
-import { RingScale } from "./ring-scale";
+import { RingScale, scaleAnchors } from "./ring-scale";
 import styles from "./hero-scene.module.css";
 
-export type RingItem = { src: string; alt: string; brand: Brand };
+/**
+ * Halkadaki kart. `hero` varsa tıklayınca kart, gideceği sayfanın açılış
+ * çerçevesine büyür (marka sayfaları, AKYA Global); yoksa doğrudan gidilir.
+ * `brand`: menüdeki marka bağlantılarının aynı yakınlaşmayı istemesi için.
+ */
+export type RingItem = {
+  src: string;
+  alt: string;
+  name: string;
+  field: string;
+  href: string;
+  /** Tıklayınca kartın büyüyüp oturacağı sayfa çerçevesinin görseli */
+  hero?: string;
+  brand?: Brand;
+};
 
 const MIN_SLOTS = 12;
 const TAU = Math.PI * 2;
@@ -65,10 +79,15 @@ const heroUrl = (src: string) => {
   return `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=90`;
 };
 
+/** Ölçeğin büyük çentiklerine asılan küçük proje kartı */
+export type ScalePin = { key: string; title: string; country: string; sector?: string; href: string };
+
 type Props = {
   items: RingItem[];
+  /** Ölçek çizgisindeki küçük kartlar (yurt dışı projeler); iki kartta bir aralığa asılır */
+  pins?: ScalePin[];
   title: React.ReactNode;
-  lead: string;
+  lead?: string;
   children?: React.ReactNode;
 };
 
@@ -90,7 +109,7 @@ type Zoom = {
  *   turla öne gelir, sonra büyüyüp ekranı kaplar (sonraki bölüm).
  * - Karta tıklama: kart öne döner, büyüyüp ekranı kaplar, marka sayfası açılır.
  */
-export function HeroScene({ items, title, lead, children }: Props) {
+export function HeroScene({ items, pins = [], title, lead, children }: Props) {
   const router = useRouter();
   const sceneRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
@@ -104,10 +123,13 @@ export function HeroScene({ items, title, lead, children }: Props) {
   const zoomRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const cardRefs = useRef<(HTMLElement | null)[]>([]);
+  const pinRefs = useRef<(HTMLElement | null)[]>([]);
 
   const repeat = Math.ceil(MIN_SLOTS / items.length);
   const slots = Array.from({ length: items.length * repeat }, (_, i) => items[i % items.length]);
   const count = slots.length;
+  // Kart aralıklarından ikide birine bir proje kartı (j: j. kart ile sonrakinin arası)
+  const pinSlots = pins.length ? Array.from({ length: Math.floor(count / 2) }, (_, k) => k * 2) : [];
 
   useEffect(() => {
     const scene = sceneRef.current;
@@ -249,8 +271,11 @@ export function HeroScene({ items, title, lead, children }: Props) {
       const cardImg = cardRefs.current[i]?.querySelector("img");
       zoomCardImg.src = cardImg?.currentSrc || cardImg?.src || "";
       const it = slots[i];
-      zoomMeta.querySelector("[data-name]")!.textContent = it.brand.name;
-      zoomMeta.querySelector("[data-field]")!.textContent = it.brand.field;
+      // Markasız kart (AKYA Global): dikey görseli yatay çerçeveyi doldurmak için
+      // kırpılırsa küre devasa ve kesik görünüyordu; bütünüyle sığdırılır, kenarları zemine karışır
+      zoomEl.toggleAttribute("data-contain", !it.brand);
+      zoomMeta.querySelector("[data-name]")!.textContent = it.name;
+      zoomMeta.querySelector("[data-field]")!.textContent = it.field;
       router.prefetch(href);
     };
 
@@ -437,11 +462,26 @@ export function HeroScene({ items, title, lead, children }: Props) {
       }
 
       // Ölçek halkası: kartlarla aynı geometri, onlarla birlikte döner ve söner
-      scale.draw(
-        { cx: stageCx, cy: stageCy, R, P: R / kRatio, step, offset, cardH, edge },
-        wave,
-        zoom ? 1 - smooth(0, 0.6, expand) : fade,
-      );
+      const geo = { cx: stageCx, cy: stageCy, R, P: R / kRatio, step, offset, cardH, edge };
+      const scaleAlpha = zoom ? 1 - smooth(0, 0.6, expand) : fade;
+      scale.draw(geo, wave, scaleAlpha);
+
+      // Çentiklere asılı proje kartları: ölçekle aynı açıda, aynı görünürlükte
+      if (pinSlots.length) {
+        const seen = new Set<number>();
+        for (const an of scaleAnchors(geo, wave, scaleAlpha, { w: sticky.clientWidth }, pinSlots)) {
+          const el = pinRefs.current[an.j / 2];
+          if (!el) continue;
+          seen.add(an.j / 2);
+          el.style.visibility = "visible";
+          el.style.opacity = an.v.toFixed(3);
+          el.style.transform = `translate3d(${an.x.toFixed(1)}px,${an.y.toFixed(1)}px,0) translateX(-50%) scale(${an.s.toFixed(3)})`;
+          el.style.zIndex = String(Math.round(100 - Math.abs(an.a) * 30));
+        }
+        pinRefs.current.forEach((el, k) => {
+          if (el && !seen.has(k)) el.style.visibility = "hidden";
+        });
+      }
 
       raf = requestAnimationFrame(frame);
     };
@@ -491,7 +531,8 @@ export function HeroScene({ items, title, lead, children }: Props) {
       // Akya kartı büyümeye başladıysa marka kartları sahneden çıkıyor demektir.
       if (zoom || (active && pS >= TURN_END)) return;
       const it = slots[i];
-      startZoom(i, `/markalar/${it.brand.slug}`, it.brand.hero);
+      if (it.hero) startZoom(i, it.href, it.hero);
+      else router.push(it.href);
     };
     const onLeave = () => (hover = false);
 
@@ -502,7 +543,7 @@ export function HeroScene({ items, title, lead, children }: Props) {
       let best = -1;
       let bestA = Infinity;
       for (let i = 0; i < count; i++) {
-        if (slots[i].brand.slug !== slug) continue;
+        if (slots[i].brand?.slug !== slug) continue;
         const a = Math.abs(norm(i * step - shownOffset));
         if (a < bestA) {
           bestA = a;
@@ -511,7 +552,7 @@ export function HeroScene({ items, title, lead, children }: Props) {
       }
       if (best < 0) return;
       e.preventDefault();
-      startZoom(best, `/markalar/${slug}`, slots[best].brand.hero);
+      startZoom(best, `/markalar/${slug}`, slots[best].brand!.hero);
     };
     window.addEventListener("akya:brand", onBrand);
 
@@ -558,9 +599,31 @@ export function HeroScene({ items, title, lead, children }: Props) {
     <section className={styles.scene} ref={sceneRef} style={{ height: `calc(100svh * ${SCENE_U + 1})` }}>
       <div className={styles.sticky} ref={stickyRef}>
         <canvas className={styles.scale} ref={canvasRef} aria-hidden="true" />
+        {pinSlots.length > 0 && (
+          <div className={styles.pins}>
+            {pinSlots.map((j, k) => {
+              const p = pins[k % pins.length];
+              return (
+                <Link
+                  key={j}
+                  href={p.href}
+                  className={styles.pin}
+                  ref={(el) => {
+                    pinRefs.current[k] = el;
+                  }}
+                  aria-hidden={k >= pins.length || undefined}
+                  tabIndex={k >= pins.length ? -1 : undefined}
+                >
+                  <span className={styles.pinCountry}>{p.country}</span>
+                  <span className={styles.pinTitle}>{p.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
         <div className={styles.text} ref={textRef}>
           <h1 className={styles.title}>{title}</h1>
-          <p className={styles.lead}>{lead}</p>
+          {lead && <p className={styles.lead}>{lead}</p>}
           {children}
         </div>
 
@@ -570,7 +633,7 @@ export function HeroScene({ items, title, lead, children }: Props) {
             return (
               <Link
                 key={i}
-                href={`/markalar/${it.brand.slug}`}
+                href={it.href}
                 prefetch={false}
                 className={styles.card}
                 data-card={i}
@@ -591,8 +654,8 @@ export function HeroScene({ items, title, lead, children }: Props) {
                   draggable={false}
                 />
                 <span className={styles.meta}>
-                  <span className={styles.brand}>{it.brand.name}</span>
-                  <span className={styles.field}>{it.brand.field}</span>
+                  <span className={styles.brand}>{it.name}</span>
+                  <span className={styles.field}>{it.field}</span>
                 </span>
               </Link>
             );

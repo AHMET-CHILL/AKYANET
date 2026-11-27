@@ -5,6 +5,7 @@ import { footer } from "@/lib/contact";
 import { sectors } from "@/lib/sectors";
 import { solutionFamilies } from "@/lib/solutions";
 import { AkyaLogo } from "./akya-logo";
+import { SocialLinks } from "./social-links";
 import styles from "./site-footer.module.css";
 
 /**
@@ -14,6 +15,7 @@ import styles from "./site-footer.module.css";
  *  2. Grup şirketleri: beş marka, hero'daki görselleriyle küçük ve eşit
  *     kutular hâlinde (site başladığı markalarla biter).
  *  3. Telif ve başa dön.
+ * Logonun altında sosyal hesaplar ve e-posta simgeleri.
  * İletişim bilgileri hemen üstteki "Projeniz mi var?" bölümünde olduğu için
  * burada tekrarlanmaz.
  */
@@ -45,6 +47,7 @@ export function SiteFooter() {
               <AkyaLogo />
             </Link>
             <p className={styles.tagline}>{footer.tagline}</p>
+            <SocialLinks mail />
           </div>
 
           <nav className={styles.cols} aria-label="Site haritası">
@@ -72,7 +75,7 @@ export function SiteFooter() {
           <ul className={styles.brands}>
             {brands.map((b) => (
               <li key={b.slug}>
-                <Link href={`/markalar/${b.slug}`} className={styles.brand}>
+                <a href={b.site} target="_blank" rel="noopener noreferrer" className={styles.brand}>
                   <span className={styles.thumb}>
                     <Image src={b.hero} alt="" fill sizes="56px" quality={75} />
                   </span>
@@ -80,7 +83,11 @@ export function SiteFooter() {
                     <span className={styles.brandName}>{b.name}</span>
                     <span className={styles.brandField}>{b.field}</span>
                   </span>
-                </Link>
+                  <svg className={styles.external} viewBox="0 0 20 20" aria-hidden="true">
+                    <path d="M8 4H4.5v11.5H16V12M11 4h5v5M16 4l-7 7" />
+                  </svg>
+                  <span className={styles.srOnly}>(yeni sekmede açılır)</span>
+                </a>
               </li>
             ))}
           </ul>

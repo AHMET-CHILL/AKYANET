@@ -16,3 +16,32 @@ export function getCardModels() {
 
 /** İki sayfada da aynı zaman tabanı: model kaldığı açıdan döner */
 export const clock = () => performance.now() / 1000;
+
+/**
+ * Halkaya gelmeden önce: çizici kurulur ve her model bir kez çizilerek
+ * derlenir. Her model ayrı bir boş anda (en geç 300 ms sonra) ısıtılır; iş
+ * birkaç saniyede, ziyaretçi henüz sayfanın üstündeyken biter ve tek uzun
+ * iş kaydırmayı dondurmaz. (Sayfadaki animasyonlar tarayıcıyı nadiren boş
+ * bıraktığı için bekleme süresi kısa tutulur.)
+ */
+let warming: Promise<void> | null = null;
+export function warmCardModels() {
+  if (typeof window === "undefined") return Promise.resolve();
+  const idle = (fn: () => void) =>
+    "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 60);
+  warming ??= new Promise<void>((done) => {
+    idle(() =>
+      getCardModels().then((m) => {
+        const queue = m.slugs;
+        const next = () => {
+          const slug = queue.shift();
+          if (!slug) return done();
+          m.warm(slug);
+          idle(next);
+        };
+        idle(next);
+      }),
+    );
+  });
+  return warming;
+}

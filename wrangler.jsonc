@@ -1,0 +1,23 @@
+/**
+ * Cloudflare Workers: site OpenNext (@opennextjs/cloudflare) ile Worker olarak çalışır.
+ * Derleme: `npm run cf:build` → .open-next/ (worker.js + statik dosyalar).
+ * Yayın: `npm run deploy` ya da Workers Builds (Git'ten otomatik).
+ */
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "akya-website",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-11-20",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  // next/image görsel optimizasyonu (/_next/image) Cloudflare Images ile yapılır
+  "images": {
+    "binding": "IMAGES"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

@@ -8,13 +8,16 @@ import { SiteHeader } from "@/components/site-header";
 import { catalogReferences } from "@/lib/catalog";
 import { referenceGroups, references, statusSlug } from "@/lib/references";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, graph, webPage } from "@/lib/schema";
 
 /* Başlık ve giriş cümlesi canlı sitedeki /referanslar sayfasıyla aynı */
 const TITLE = "Birlikte değer ürettiğimiz projeler";
 const LEAD =
   "Veri merkezi, erişim güvenliği, izleme, enerji, soğutma ve yazılım entegrasyonu alanlarında tamamlanan ve devam eden çalışmalarımız.";
 
-export const metadata: Metadata = { title: "Referanslar | AKYA Group", description: LEAD };
+export const metadata: Metadata = pageMeta({ title: "Referanslar | AKYA Group", description: LEAD, path: "/referanslar" });
 
 /*
  * Referanslar: başlık ve kurum logoları; canlıdaki sırayla tamamlanan ve devam
@@ -25,6 +28,12 @@ export default function ReferencesPage() {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage("/referanslar", "Referanslar", LEAD, "CollectionPage"),
+            breadcrumb([["Referanslar", "/referanslar"]]),
+          )}
+        />
         <section className={styles.head} aria-labelledby="referanslar-baslik">
           <h1 id="referanslar-baslik" className={styles.title}>
             {TITLE}

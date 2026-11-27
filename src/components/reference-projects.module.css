@@ -1,6 +1,6 @@
 /* Menü ve çerçevelerle aynı kenarlar (--frame-gap); metin, çerçeve içindeki adım metinleriyle aynı hizada */
 .section {
-  --inset: clamp(20px, 4vw, 64px);
+  --inset: var(--frame-x);
   padding: var(--section-space) var(--frame-gap) 0;
 }
 

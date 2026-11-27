@@ -7,8 +7,12 @@ import { SiteHeader } from "@/components/site-header";
 import { catalogProjectBySlug, catalogSectors, visibleProjects } from "@/lib/catalog";
 import fam from "../../cozumler/[slug]/page.module.css";
 import grid from "@/components/catalog-grid.module.css";
+import { ProjectCard } from "@/components/catalog-grid";
 import styles from "../page.module.css";
 import page from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, caseStudy, graph, webPage } from "@/lib/schema";
 
 type Params = Promise<{ slug: string }>;
 
@@ -24,7 +28,7 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const p = await load(params);
-  return { title: `${p.client}: ${p.title} | Projeler | AKYA Group`, description: p.what };
+  return pageMeta({ title: `${p.client}: ${p.title} | Projeler | AKYA Group`, description: p.what, path: `/projeler/${p.slug}` });
 }
 
 /*
@@ -42,6 +46,21 @@ export default async function CatalogProjectPage({ params }: { params: Params })
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(`/projeler/${p.slug}`, p.title, p.what),
+            caseStudy(`/projeler/${p.slug}`, p.title, p.what, {
+              client: p.client,
+              location: p.location ?? undefined,
+              keywords: p.technology,
+              benefit: p.benefit,
+            }),
+            breadcrumb([
+              ["Projeler", "/projeler"],
+              [p.title, `/projeler/${p.slug}`],
+            ]),
+          )}
+        />
         <article className={page.page} aria-labelledby="proje-baslik">
           <p className={styles.crumbs}>
             <Link href="/projeler">Projeler</Link> / {sector.name}
@@ -104,18 +123,7 @@ export default async function CatalogProjectPage({ params }: { params: Params })
             <ul className={grid.grid}>
               {same.map((x) => (
                 <li key={x.slug}>
-                  <Link href={`/projeler/${x.slug}`} className={grid.card}>
-                    <span className={grid.top}>
-                      <span className={grid.label}>{x.label}</span>
-                      <span className={grid.no}>{String(x.no).padStart(2, "0")} / 20</span>
-                    </span>
-                    <span className={grid.client}>{x.client}</span>
-                    <span className={grid.title}>{x.title}</span>
-                    <span className={grid.meta}>
-                      {x.location && <span>{x.location}</span>}
-                      <span>{x.technology}</span>
-                    </span>
-                  </Link>
+                  <ProjectCard project={x} />
                 </li>
               ))}
             </ul>

@@ -15,6 +15,10 @@ import fam from "../../../cozumler/[slug]/page.module.css";
 import brand from "../../../markalar/[slug]/page.module.css";
 import list from "../../page.module.css";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { pageMeta } from "@/lib/site";
+import { breadcrumb, caseStudy, graph, webPage } from "@/lib/schema";
+import { absolute } from "@/lib/site";
 
 type Params = Promise<{ durum: string; slug: string }>;
 
@@ -32,7 +36,12 @@ async function load(params: Params) {
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { ref, detail } = await load(params);
-  return { title: `${ref.title} | Referanslar | AKYA Group`, description: detail.lead };
+  return pageMeta({
+    title: `${ref.title} | Referanslar | AKYA Group`,
+    description: detail.lead,
+    path: referenceHref(ref),
+    image: ref.image,
+  });
 }
 
 /*
@@ -54,6 +63,17 @@ export default async function ReferencePage({ params }: { params: Params }) {
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(
+            webPage(referenceHref(ref), ref.title, detail.lead, "WebPage", { primaryImageOfPage: absolute(ref.image) }),
+            caseStudy(referenceHref(ref), ref.title, detail.lead, { image: ref.image, client: ref.client }),
+            breadcrumb([
+              ["Referanslar", "/referanslar"],
+              [group.title, `/referanslar/${group.slug}`],
+              [ref.title, referenceHref(ref)],
+            ]),
+          )}
+        />
         <section className={brand.hero}>
           <div className={brand.frame}>
             <Image src={ref.image} alt="" fill priority quality={90} sizes="100vw" className={brand.img} />

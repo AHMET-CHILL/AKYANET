@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { AboutIntro } from "@/components/about-intro";
 import { FaqSection } from "@/components/faq-section";
 import { HeroScene } from "@/components/hero-scene";
@@ -7,16 +6,24 @@ import { SolutionRing } from "@/components/solution-ring";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { brandCards } from "@/lib/brand-cards";
+import { globalPins } from "@/lib/global";
 import { references } from "@/lib/references";
-import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { faqPage, graph, ORG_ID, webPage } from "@/lib/schema";
+import { faqs } from "@/lib/faq";
+import { site } from "@/lib/site";
 
 export default function Home() {
   return (
     <>
       <SiteHeader />
       <main>
+        <JsonLd
+          data={graph(webPage("/", "AKYA Group", site.description, "WebPage", { about: { "@id": ORG_ID } }), faqPage(faqs))}
+        />
         <HeroScene
           items={brandCards}
+          pins={globalPins}
           title={
             <>
               Sahadan yazılıma,
@@ -24,17 +31,7 @@ export default function Home() {
               tek mühendislik çatısı
             </>
           }
-          lead="Veri merkezi, tarım, sağlık, enerji ve yazılımda; markalarımızla altyapıyı tasarlıyor, kuruyor ve ölçüyoruz."
-        >
-          <div className={styles.ctas}>
-            <Link href="/iletisim" className={styles.primary}>
-              Projenizi konuşalım
-            </Link>
-            <Link href="/referanslar" className={styles.secondary}>
-              Referansları inceleyin
-            </Link>
-          </div>
-        </HeroScene>
+        />
 
         <AboutIntro />
         <ReferenceProjects items={references} />

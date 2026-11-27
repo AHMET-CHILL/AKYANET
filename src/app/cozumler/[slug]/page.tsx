@@ -12,6 +12,10 @@ import { referenceHref, references } from "@/lib/references";
 import { subGroups } from "@/lib/solution-menu";
 import { familyBySlug, solutionFamilies } from "@/lib/solutions";
 import styles from "./page.module.css";
+import { JsonLd } from "@/components/json-ld";
+import { breadcrumb, graph, service, webPage } from "@/lib/schema";
+import { absolute, pageMeta } from "@/lib/site";
+import { ClosingBackdrop } from "@/components/closing-backdrop";
 
 export function generateStaticParams() {
   return solutionFamilies.map((f) => ({ slug: f.slug }));
@@ -19,7 +23,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: PageProps<"/cozumler/[slug]">): Promise<Metadata> {
   const family = familyBySlug((await params).slug);
-  return family ? { title: `${family.heroTitle} | AKYA Group`, description: family.heroLead } : {};
+  return family
+    ? pageMeta({
+        title: `${family.heroTitle} | AKYA Group`,
+        description: family.heroLead,
+        path: `/cozumler/${family.slug}`,
+        image: family.image,
+      })
+    : {};
 }
 
 /*
@@ -49,6 +60,7 @@ export default function SolutionFamilyPage({ params }: PageProps<"/cozumler/[slu
           <FamilySubs params={params} />
           <FamilyField params={params} />
           <FamilyClosing params={params} />
+          <FamilySchema params={params} />
         </Suspense>
       </main>
       <SiteFooter />
@@ -211,6 +223,7 @@ async function FamilyClosing({ params }: { params: PageProps<"/cozumler/[slug]">
   return (
     <section className={styles.closingWrap} aria-labelledby="kapanis-baslik">
       <div className={styles.closing}>
+        <ClosingBackdrop />
         <div>
           <h2 id="kapanis-baslik" className={styles.closingTitle}>
             {family.closing.title}
@@ -227,5 +240,34 @@ async function FamilyClosing({ params }: { params: PageProps<"/cozumler/[slug]">
         </div>
       </div>
     </section>
+  );
+}
+
+/** Aile sayfasının yapılandırılmış verisi: sayfa, hizmet (alt çözümleriyle) ve yol */
+async function FamilySchema({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
+  const family = familyBySlug((await params).slug);
+  if (!family) return null;
+  const path = `/cozumler/${family.slug}`;
+  return (
+    <JsonLd
+      data={graph(
+        webPage(path, family.heroTitle, family.heroLead, "WebPage", { primaryImageOfPage: absolute(family.image) }),
+        {
+          ...service(path, family.heroTitle, family.heroLead, family.group, family.image),
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: family.heroTitle,
+            itemListElement: family.subs.map((s) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: s.title, url: absolute(`${path}/${s.slug}`) },
+            })),
+          },
+        },
+        breadcrumb([
+          ["Çözümler", "/cozumler"],
+          [family.name, path],
+        ]),
+      )}
+    />
   );
 }

@@ -36,48 +36,52 @@
 .regions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 18px 24px;
+  gap: 24px;
 }
 
 .regionName {
-  margin: 0 0 6px;
-  padding-top: 10px;
-  border-top: 1px solid var(--line);
-  font-size: 14px;
-  font-weight: 600;
+  margin: 0 0 8px;
+  font-size: 15px;
   color: var(--ink-soft);
 }
 
 .regionName span {
-  font-weight: 500;
-  color: var(--akya);
+  margin-left: 4px;
 }
 
 .region ul {
   list-style: none;
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 4px 14px;
   margin: 0;
   padding: 0;
 }
 
+/* Ülke adları tıklanır: mavi; seçili olan altı çizili ve koyu */
 .region button {
   padding: 3px 0;
   border: 0;
   background: none;
   font: inherit;
-  font-size: 15.5px;
-  font-weight: 600;
-  color: var(--ink);
+  font-size: 17px;
+  font-weight: 500;
+  color: var(--akya);
   cursor: pointer;
 }
 
-.region button:hover,
-.region button[aria-pressed="true"] {
-  color: var(--akya);
+.region button:hover {
   text-decoration: underline;
   text-underline-offset: 4px;
+}
+
+.region button[aria-pressed="true"] {
+  font-weight: 650;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--akya);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
 }
 
 /* Seçili ülkenin projeleri */
@@ -131,8 +135,8 @@
 }
 
 .worksTitle {
-  margin: 24px 0 0;
-  font-size: 14px;
+  margin: 28px 0 0;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink-soft);
 }
@@ -143,49 +147,48 @@
   border: 0;
   background: none;
   font: inherit;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 600;
-  color: var(--ink);
+  color: var(--akya);
   text-decoration: underline;
-  text-decoration-color: var(--line);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1.5px;
   text-underline-offset: 5px;
   cursor: pointer;
 }
 
 .more:hover {
-  color: var(--akya);
+  color: var(--navy);
 }
 
 .projects li,
 .works li {
-  border-top: 1px solid #dfe4ee;
-}
-
-.projects a,
-.works li {
   display: grid;
+  align-content: start;
   gap: 2px;
-  padding: 10px 0;
-  font-size: 15.5px;
-  font-weight: 600;
-  line-height: 1.35;
-}
-
-.projects a span,
-.works li span {
-  font-size: 13.5px;
-  font-weight: 500;
+  padding: 12px 0;
+  border-top: 1px solid #dfe4ee;
+  font-size: 15px;
+  line-height: 1.4;
   color: var(--ink-soft);
 }
 
-.projects a:hover {
+/* Sayfası olan proje: mavi bağlantı. Sayfası olmayan iş: koyu düz yazı */
+.projects a {
+  font-size: 17px;
+  font-weight: 600;
   color: var(--akya);
 }
 
-.works li {
+.projects a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.works b {
+  font-size: 17px;
   font-weight: 500;
-  color: var(--ink-soft);
+  color: var(--ink);
 }
 
 @media (max-width: 900px) {

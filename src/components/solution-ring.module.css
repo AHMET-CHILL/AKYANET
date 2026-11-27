@@ -1,6 +1,6 @@
 /* Diğer ana sayfa bölümleriyle aynı kenarlar */
 .section {
-  --inset: clamp(20px, 4vw, 64px);
+  --inset: var(--frame-x);
   --card-w: clamp(230px, 21vw, 320px);
   padding: var(--section-space) var(--frame-gap) 0;
   /* hidden değil clip: içerideki sabit (sticky) sahne çalışsın */

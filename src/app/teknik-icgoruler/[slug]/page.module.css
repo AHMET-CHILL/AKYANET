@@ -94,7 +94,13 @@
   right: 0;
   width: var(--cut);
   height: var(--cut);
-  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) 50%, transparent 50%);
+  background: linear-gradient(
+    to top right,
+    transparent calc(50% - 1.5px),
+    var(--akya) calc(50% - 1.5px),
+    var(--akya) 50%,
+    transparent 50%
+  );
 }
 
 .note p {

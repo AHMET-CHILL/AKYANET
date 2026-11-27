@@ -1,7 +1,7 @@
 .section {
   --inset: clamp(20px, 4vw, 64px);
   --cut: clamp(34px, 3vw, 48px);
-  padding: var(--section-space) calc(var(--frame-gap) + var(--inset)) 0;
+  padding: var(--section-space) var(--page-x) 0;
 }
 
 /* ---------- Başlık ve arama ---------- */

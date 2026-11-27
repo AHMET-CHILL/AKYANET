@@ -25,6 +25,90 @@
   pointer-events: none;
 }
 
+/* ---------- Ölçeğe asılı proje kartları ---------- */
+
+/* Kartlar sahne koordinatında, her karede ölçekle birlikte konumlanır */
+.pins {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/*
+ * Ölçeğin çentiğine yazılmış etiket gibi: kutu yok; çentikten inen ince
+ * çizginin ucunda ülke ve proje adı, ortalı. Ölçek çizgileriyle aynı mürekkep.
+ */
+.pin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  justify-items: center;
+  gap: 1px;
+  width: 190px;
+  padding-top: 14px;
+  text-align: center;
+  transform-origin: 50% 0;
+  visibility: hidden;
+  pointer-events: auto;
+  will-change: transform, opacity;
+}
+
+.pin::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1px;
+  height: 10px;
+  background: rgb(14 26 58 / 0.35);
+}
+
+/* Çizginin ucunda küçük nokta */
+.pin::after {
+  content: "";
+  position: absolute;
+  top: 9px;
+  left: calc(50% - 2px);
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--akya);
+}
+
+.pinCountry {
+  margin-top: 4px;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--ink-soft);
+}
+
+/* Başlık iki satıra kadar */
+.pinTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--ink);
+  text-wrap: balance;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  transition: color 0.15s ease;
+}
+
+.pin:hover .pinTitle {
+  color: var(--akya);
+}
+
+@media (max-width: 640px) {
+  .pin {
+    width: 150px;
+  }
+}
+
 /* ---------- Başlık ---------- */
 
 .text {
@@ -33,7 +117,7 @@
   flex: none;
   max-width: 1000px;
   margin: 0 auto;
-  padding: clamp(36px, 8vh, 96px) var(--gutter) clamp(8px, 2vh, 24px);
+  padding: clamp(24px, 5vh, 64px) var(--gutter) 0;
   text-align: center;
   will-change: opacity, transform;
 }
@@ -70,6 +154,13 @@
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
+}
+
+/* Halka alanı başlığın altına biraz biner: üstteki boş yay payı kadar şerit yukarı çıkar */
+@media (min-width: 641px) {
+  .stage {
+    margin-top: calc(-1 * clamp(24px, 6vh, 72px));
+  }
 }
 
 .stage[data-dragging] {
@@ -143,9 +234,7 @@
 .akyaShade {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(120% 80% at 50% 45%, rgb(14 26 58 / 0.35), rgb(14 26 58 / 0.8)),
-    rgb(14 26 58 / 0.25);
+  background: radial-gradient(120% 80% at 50% 45%, rgb(14 26 58 / 0.35), rgb(14 26 58 / 0.8)), rgb(14 26 58 / 0.25);
 }
 
 .akya > span:last-child,
@@ -191,7 +280,7 @@
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  padding: 0 clamp(20px, 4vw, 64px) clamp(20px, 4vh, 40px);
+  padding: 0 var(--frame-x) clamp(20px, 4vh, 40px);
 }
 
 /* Metnin okunması için soldan ve alttan karartma */
@@ -296,6 +385,21 @@
 }
 
 @media (max-width: 640px) {
+  /*
+   * Dar ekranda kartın boyu ekran genişliğinden gelir (genişliğin ~%46'sı);
+   * halka alanı tüm yüksekliği alırsa başlıkla şerit arasında büyük boşluk
+   * kalıyordu. Alan kart boyuna göre sınırlanır, başlık ve şerit birlikte
+   * dikeyde ortalanır.
+   */
+  .sticky {
+    justify-content: center;
+  }
+
+  .stage {
+    flex: 0 1 auto;
+    height: 100vw;
+  }
+
   .insideShade {
     background: linear-gradient(to top, rgb(6 14 34 / 0.85) 0%, rgb(6 14 34 / 0.45) 55%, rgb(6 14 34 / 0.1) 100%);
   }
@@ -334,6 +438,17 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+/* AKYA Global kartı: görsel kırpılmaz, ortada durur; yanları lacivert zemine karışır */
+.zoom[data-contain] {
+  background: #070d22;
+}
+
+.zoom[data-contain] [data-zoom-card] {
+  object-fit: contain;
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 18%, #000 82%, transparent);
 }
 
 /* Marka sayfasının görsel gölgesiyle aynı (markalar/[slug]/page.module.css) */

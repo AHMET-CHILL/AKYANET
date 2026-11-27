@@ -90,10 +90,8 @@ export function WorldFootprint() {
           <ul className={styles.projects}>
             {shownProjects.map((p) => (
               <li key={p.slug}>
-                <Link href={`/projeler/${p.slug}`}>
-                  <span>{p.client}</span>
-                  {p.title}
-                </Link>
+                <Link href={`/projeler/${p.slug}`}>{p.title}</Link>
+                <span>{p.client}</span>
               </li>
             ))}
           </ul>
@@ -104,8 +102,8 @@ export function WorldFootprint() {
             <ul className={styles.works}>
               {shownWorks.map((w) => (
                 <li key={w.org + w.work}>
+                  <b>{w.work}</b>
                   <span>{w.org}</span>
-                  {w.work}
                 </li>
               ))}
             </ul>

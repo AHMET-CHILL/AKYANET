@@ -13,7 +13,7 @@ import { ProcessSteps } from "./family/process-steps";
 import { NetworkMap } from "./network-map";
 import type { Slot, TurntableFloor } from "./ring/floor";
 import type { CardModels } from "./ring/renderer";
-import { clock, getCardModels } from "./ring/shared";
+import { clock, getCardModels, warmCardModels } from "./ring/shared";
 import styles from "./solution-ring.module.css";
 
 const N = solutionFamilies.length;
@@ -153,7 +153,13 @@ export function SolutionRing() {
       const parts = card.querySelectorAll<HTMLElement>("[data-reveal]");
       const counter = { v: 0 };
       anims = [
-        animate(parts, { opacity: [0, 1], translateY: [10, 0], duration: 520, delay: stagger(70, { start: 140 }), ease: "outCubic" }),
+        animate(parts, {
+          opacity: [0, 1],
+          translateY: [10, 0],
+          duration: 520,
+          delay: stagger(70, { start: 140 }),
+          ease: "outCubic",
+        }),
         animate(counter, {
           v: n,
           duration: 800,
@@ -260,9 +266,11 @@ export function SolutionRing() {
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
 
+    let tick = 0;
     const frame = (now: number) => {
       raf = 0;
       if (!visible || disposed) return;
+      tick++;
       const t = clock();
 
       // Kaydırma yolculuğu (yalnız geniş ekran)
@@ -362,6 +370,11 @@ export function SolutionRing() {
         const w = Math.round(cv.clientWidth * dpr);
         const h = Math.round(cv.clientHeight * dpr);
         if (w < 2 || h < 2) return;
+        // Öndeki kart her karede çizilir; arkadakiler yavaş döndüğü için sırayla,
+        // her karede ikisi (her biri 4 karede bir). İlk kez ya da boyut değişince hemen.
+        const fresh = !cv.dataset.ready || cv.width !== w || cv.height !== h;
+        const due = i === frontRef.current || fresh || reduce || i === tick % N || i === (tick + N / 2) % N;
+        if (!due) return;
         if (cv.width !== w || cv.height !== h) {
           cv.width = w;
           cv.height = h;
@@ -418,7 +431,10 @@ export function SolutionRing() {
           }
           const sc = 1 + (ZOOM_SCALE - 1) * zz;
           net.style.transformOrigin = `${(ankX - boxL).toFixed(1)}px ${(ankY - boxT).toFixed(1)}px`;
-          net.style.transform = zz > 0 ? `translate(${((tx - ankX) * zp).toFixed(1)}px, ${((ty - ankY) * zp).toFixed(1)}px) scale(${sc.toFixed(4)})` : "";
+          net.style.transform =
+            zz > 0
+              ? `translate(${((tx - ankX) * zp).toFixed(1)}px, ${((ty - ankY) * zp).toFixed(1)}px) scale(${sc.toFixed(4)})`
+              : "";
           if (zz > 0) net.dataset.zoom = "";
           else delete net.dataset.zoom;
           const vis = smooth(0, 0.25, mm) * (1 - smooth(0.1, 0.7, zz));
@@ -561,6 +577,22 @@ export function SolutionRing() {
       raf = requestAnimationFrame(frame);
     };
 
+    // Tabla (ayrı 3B bağlam) bir kez kurulur; kaydırma sırasında değil, önceden
+    const buildFloor = () => {
+      if (floor || !floorRef.current) return;
+      import("./ring/floor").then(({ TurntableFloor }) => {
+        if (disposed || floor || !floorRef.current) return;
+        floor = new TurntableFloor(floorRef.current, N);
+      });
+    };
+
+    // Sayfa açılıp tarayıcı boşta kalınca: modeller kurulur ve derlenir, tabla
+    // hazırlanır. Ziyaretçi halkaya geldiğinde ilk kare beklemeden çizilir.
+    warmCardModels().then(() => {
+      if (disposed) return;
+      buildFloor();
+    });
+
     const io = new IntersectionObserver(
       ([e]) => {
         visible = e.isIntersecting;
@@ -571,13 +603,9 @@ export function SolutionRing() {
           modelsRef.current = m;
           if (visible && !raf) raf = requestAnimationFrame(frame);
         });
-        if (!floor && floorRef.current)
-          import("./ring/floor").then(({ TurntableFloor }) => {
-            if (disposed || floor || !floorRef.current) return;
-            floor = new TurntableFloor(floorRef.current, N);
-          });
+        buildFloor();
       },
-      { rootMargin: "300px 0px" },
+      { rootMargin: "100% 0px" },
     );
     io.observe(stage);
 
