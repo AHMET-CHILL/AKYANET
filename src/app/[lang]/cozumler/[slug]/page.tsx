@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { HeroModel } from "@/components/family/hero-model";
 import { ProcessSteps } from "@/components/family/process-steps";
 import { ScopeTabs } from "@/components/family/scope-tabs";
@@ -16,19 +16,25 @@ import { JsonLd } from "@/components/json-ld";
 import { breadcrumb, graph, service, webPage } from "@/lib/schema";
 import { absolute, pageMeta } from "@/lib/site";
 import { ClosingBackdrop } from "@/components/closing-backdrop";
+import { getLocale } from "@/i18n/server";
+import { familiesIn, groupName, referencesIn, subTitle } from "@/i18n/data";
+import { referenceText } from "@/i18n/home";
+import { overlay } from "@/i18n/overlay";
+import type { Locale } from "@/i18n/config";
 
 export function generateStaticParams() {
   return solutionFamilies.map((f) => ({ slug: f.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/cozumler/[slug]">): Promise<Metadata> {
-  const family = familyBySlug((await params).slug);
+export async function generateMetadata({ params }: PageProps<"/[lang]/cozumler/[slug]">): Promise<Metadata> {
+  const { family, locale } = await loadFamily(params);
   return family
     ? pageMeta({
         title: `${family.heroTitle} | AKYA Group`,
         description: family.heroLead,
         path: `/cozumler/${family.slug}`,
         image: family.image,
+        locale,
       })
     : {};
 }
@@ -40,7 +46,7 @@ export async function generateMetadata({ params }: PageProps<"/cozumler/[slug]">
  * Menü ve çerçeve adresten bağımsızdır, gezinmede anında açılır; adrese bağlı
  * içerik (params) Suspense içinde akar.
  */
-export default function SolutionFamilyPage({ params }: PageProps<"/cozumler/[slug]">) {
+export default function SolutionFamilyPage({ params }: PageProps<"/[lang]/cozumler/[slug]">) {
   return (
     <>
       <SiteHeader />
@@ -68,8 +74,8 @@ export default function SolutionFamilyPage({ params }: PageProps<"/cozumler/[slu
   );
 }
 
-async function FamilyHero({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyHero({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family, ui } = await loadFamily(params);
   if (!family) notFound();
 
   return (
@@ -77,7 +83,7 @@ async function FamilyHero({ params }: { params: PageProps<"/cozumler/[slug]">["p
       <div className={styles.text}>
         <p className={styles.group}>
           <Link href="/cozumler" className={styles.crumb}>
-            Çözümler
+            {ui.solutions}
           </Link>{" "}
           / {family.group}
         </p>
@@ -85,21 +91,21 @@ async function FamilyHero({ params }: { params: PageProps<"/cozumler/[slug]">["p
         <p className={styles.lead}>{family.heroLead}</p>
         <div className={styles.actions}>
           <a href="#kapsam" className={styles.primary}>
-            Hizmet kapsamını görün
+            {ui.viewScope}
           </a>
-          <span className={styles.count}>{family.subs.length} alt çözüm</span>
+          <span className={styles.count}>{ui.solutionCount(family.subs.length)}</span>
         </div>
       </div>
       <div className={styles.model}>
-        <HeroModel slug={family.slug} label={`${family.name} modeli`} callouts={family.scope.items.map((it) => it.title)} />
+        <HeroModel slug={family.slug} label={ui.model(family.name)} callouts={family.scope.items.map((it) => it.title)} />
       </div>
     </>
   );
 }
 
 /** Giriş: solda başlık, sağda iki paragraf (ilki ana fikir) */
-async function FamilyIntro({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyIntro({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family } = await loadFamily(params);
   if (!family) notFound();
   const { title, paragraphs } = family.intro;
 
@@ -117,8 +123,8 @@ async function FamilyIntro({ params }: { params: PageProps<"/cozumler/[slug]">["
 }
 
 /** Hizmet kapsamı: açık zeminli çerçevede sekmeler */
-async function FamilyScope({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyScope({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family } = await loadFamily(params);
   if (!family) notFound();
   const { title, items } = family.scope;
 
@@ -135,8 +141,8 @@ async function FamilyScope({ params }: { params: PageProps<"/cozumler/[slug]">["
 }
 
 /** Süreç: ailenin canlı sitedeki 5 adımı, çizilen bir hat üzerinde */
-async function FamilyProcess({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyProcess({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family } = await loadFamily(params);
   if (!family) notFound();
   return (
     <section className={styles.block} aria-labelledby="surec-baslik">
@@ -149,15 +155,19 @@ async function FamilyProcess({ params }: { params: PageProps<"/cozumler/[slug]">
 }
 
 /** Alt çözümler: konularına göre gruplu; her biri kendi sayfasına gider */
-async function FamilySubs({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilySubs({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family, ui, locale } = await loadFamily(params);
   if (!family) notFound();
-  const groups = subGroups(family.slug);
+  const groups = subGroups(family.slug).map((group) => ({
+    ...group,
+    title: group.title ? groupName(group.title, locale) : null,
+    subs: group.subs.map((sub) => ({ ...sub, ...family.subs.find((s) => s.slug === sub.slug) })),
+  }));
   return (
     <section className={styles.block} aria-labelledby="alt-baslik">
       <div className={styles.blockHead}>
         <h2 id="alt-baslik" className={styles.blockTitle}>
-          Alt çözümler
+          {ui.subSolutions}
         </h2>
         <span className={styles.blockCount}>{family.subs.length}</span>
       </div>
@@ -181,44 +191,49 @@ async function FamilySubs({ params }: { params: PageProps<"/cozumler/[slug]">["p
 }
 
 /** Sahada: bu alanın kullanıldığı referans projeler (yoksa bölüm görünmez) */
-async function FamilyField({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyField({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family, locale, ui, raw } = await loadFamily(params);
   if (!family) notFound();
-  const projects = references.filter((r) => r.families.includes(family.slug));
+  const projects = references.filter((r) => r.families.includes(raw.slug));
+  const titles = new Map(referencesIn(locale).map((reference) => [reference.slug, reference.title]));
   if (!projects.length) return null;
   return (
     <section className={styles.block} aria-labelledby="sahada-baslik">
       <h2 id="sahada-baslik" className={styles.blockTitle}>
-        Sahada
+        {ui.inField}
       </h2>
       <ul className={styles.field}>
-        {projects.map((r) => (
-          <li key={r.slug} className={styles.project}>
-            <div className={styles.projectImage}>
-              <Image src={r.image} alt={r.title} fill sizes="(max-width: 900px) 100vw, 30vw" quality={85} />
-            </div>
-            <div className={styles.projectBody}>
-              <div className={styles.projectTop}>
-                <Image src={r.logo.src} alt={r.client} width={r.logo.w} height={r.logo.h} className={styles.projectLogo} />
-                <span className={styles.status} data-status={r.status === "Tamamlandı" ? "done" : "ongoing"}>
-                  {r.status}
-                </span>
+        {projects.map((r) => {
+          const translated = referenceText(r, locale);
+          const title = titles.get(r.slug) ?? r.title;
+          return (
+            <li key={r.slug} className={styles.project}>
+              <div className={styles.projectImage}>
+                <Image src={r.image} alt={title} fill sizes="(max-width: 900px) 100vw, 30vw" quality={85} />
               </div>
-              <h3 className={styles.projectTitle}>
-                <Link href={referenceHref(r)}>{r.title}</Link>
-              </h3>
-              <p className={styles.projectText}>{r.summary}</p>
-            </div>
-          </li>
-        ))}
+              <div className={styles.projectBody}>
+                <div className={styles.projectTop}>
+                  <Image src={r.logo.src} alt={r.client} width={r.logo.w} height={r.logo.h} className={styles.projectLogo} />
+                  <span className={styles.status} data-status={r.status === "Tamamlandı" ? "done" : "ongoing"}>
+                    {translated.status}
+                  </span>
+                </div>
+                <h3 className={styles.projectTitle}>
+                  <Link href={referenceHref(r)}>{title}</Link>
+                </h3>
+                <p className={styles.projectText}>{translated.summary}</p>
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
 }
 
 /** Kapanış: canlı sitedeki çağrı cümlesi; iletişim sayfası ve telefon */
-async function FamilyClosing({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilyClosing({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family, ui } = await loadFamily(params);
   if (!family) notFound();
   return (
     <section className={styles.closingWrap} aria-labelledby="kapanis-baslik">
@@ -232,7 +247,7 @@ async function FamilyClosing({ params }: { params: PageProps<"/cozumler/[slug]">
         </div>
         <div className={styles.closingActions}>
           <Link href="/iletisim" className={styles.primary}>
-            Projenizi konuşalım
+            {ui.cta}
           </Link>
           <a href="tel:+903125112222" className={styles.phone}>
             0312 511 22 22
@@ -244,8 +259,8 @@ async function FamilyClosing({ params }: { params: PageProps<"/cozumler/[slug]">
 }
 
 /** Aile sayfasının yapılandırılmış verisi: sayfa, hizmet (alt çözümleriyle) ve yol */
-async function FamilySchema({ params }: { params: PageProps<"/cozumler/[slug]">["params"] }) {
-  const family = familyBySlug((await params).slug);
+async function FamilySchema({ params }: { params: PageProps<"/[lang]/cozumler/[slug]">["params"] }) {
+  const { family, ui } = await loadFamily(params);
   if (!family) return null;
   const path = `/cozumler/${family.slug}`;
   return (
@@ -264,10 +279,62 @@ async function FamilySchema({ params }: { params: PageProps<"/cozumler/[slug]">[
           },
         },
         breadcrumb([
-          ["Çözümler", "/cozumler"],
+          [ui.solutions, "/cozumler"],
           [family.name, path],
         ]),
       )}
     />
   );
+}
+
+async function loadFamily(params: PageProps<"/[lang]/cozumler/[slug]">["params"]) {
+  const locale = await getLocale();
+  const raw = familyBySlug((await params).slug);
+  if (!raw) notFound();
+  const ui = familyUi(locale);
+  if (locale === "tr") return { family: raw, raw, locale, ui };
+  const localized = familiesIn(locale).find((family) => family.slug === raw.slug)!;
+  const translated = overlay(locale, "families", solutionFamilies).find((family) => family.slug === raw.slug)!;
+  const family = {
+    ...translated,
+    name: localized.name,
+    group: groupName(raw.group, locale) as typeof raw.group,
+    summary: localized.summary,
+    heroTitle: localized.heroTitle,
+    heroLead: localized.heroLead,
+    subs: translated.subs.map((sub) => ({ ...sub, title: subTitle(sub.slug, sub.title, locale) })),
+  };
+  return { family, raw, locale, ui };
+}
+
+function familyUi(locale: Locale) {
+  if (locale === "en")
+    return {
+      solutions: "Solutions",
+      viewScope: "View service scope",
+      solutionCount: (n: number) => `${n} solutions`,
+      model: (name: string) => `${name} model`,
+      subSolutions: "Solutions",
+      inField: "In the field",
+      cta: "Discuss your project",
+    };
+  if (locale === "it")
+    return {
+      solutions: "Soluzioni",
+      viewScope: "Scoprite l'ambito del servizio",
+      solutionCount: (n: number) => `${n} soluzioni`,
+      model: (name: string) => `Modello ${name}`,
+      subSolutions: "Soluzioni",
+      inField: "Sul campo",
+      cta: "Parliamo del vostro progetto",
+    };
+  return {
+    solutions: "Çözümler",
+    viewScope: "Hizmet kapsamını görün",
+    solutionCount: (n: number) => `${n} alt çözüm`,
+    model: (name: string) => `${name} modeli`,
+    subSolutions: "Alt çözümler",
+    inField: "Sahada",
+    cta: "Projenizi konuşalım",
+  };
 }

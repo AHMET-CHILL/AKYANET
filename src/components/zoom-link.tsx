@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link } from "@/i18n/client";
+import { useLocalizedRouter } from "@/i18n/client";
 import { photoToFrame } from "@/lib/photo-zoom";
 
 /**
@@ -18,7 +18,7 @@ export function ZoomLink({
   React.AnchorHTMLAttributes<HTMLAnchorElement>,
   "href" | "onClick"
 >) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
   return (
     <Link
       href={href}

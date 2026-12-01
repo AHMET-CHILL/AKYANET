@@ -1,3 +1,4 @@
+import { localizePath, parsePath } from "@/i18n/config";
 import { solutionFamilies } from "./solutions";
 import { absolute, SITE_URL, site } from "./site";
 
@@ -62,7 +63,7 @@ export function webPage(path: string, name: string, description: string, type = 
     url: absolute(path),
     name,
     description,
-    inLanguage: site.language,
+    inLanguage: parsePath(path).locale,
     isPartOf: { "@id": WEBSITE_ID },
     ...extra,
   };
@@ -70,7 +71,10 @@ export function webPage(path: string, name: string, description: string, type = 
 
 /** Sayfa yolu: [["Projeler", "/projeler"], ["KoçSistem", "/projeler/..."]] (ana sayfa kendiliğinden eklenir) */
 export function breadcrumb(items: [string, string][]): Node {
-  const all: [string, string][] = [["Ana sayfa", "/"], ...items];
+  // Kırıntıların dili ilk adresin dilinden (/en/… → İngilizce ana sayfa)
+  const locale = items.length ? parsePath(items[0][1]).locale : "tr";
+  const home = { tr: "Ana sayfa", en: "Home", it: "Home" }[locale];
+  const all: [string, string][] = [[home, localizePath("/", locale)], ...items];
   return {
     "@type": "BreadcrumbList",
     itemListElement: all.map(([name, path], i) => ({

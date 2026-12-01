@@ -1,5 +1,8 @@
+"use client";
+
 import { CITY_POINTS, TURKEY_PATH, TURKEY_VIEWBOX } from "@/lib/turkey-map";
 import styles from "./network-map.module.css";
+import { useLocale } from "@/i18n/client";
 
 const { w: VW, h: VH } = TURKEY_VIEWBOX;
 const A = CITY_POINTS.ankara;
@@ -20,8 +23,10 @@ const arc = (to: readonly [number, number]) => {
  * harita son hâliyle görünür.
  */
 export function NetworkMap({ active }: { active?: string }) {
+  const locale = useLocale();
+  const label = locale === "tr" ? "Türkiye haritası: İstanbul, Ankara ve İzmir" : locale === "en" ? "Map of Türkiye: Istanbul, Ankara and Izmir" : "Mappa della Turchia: Istanbul, Ankara e Izmir";
   return (
-    <svg viewBox={`-60 -70 ${VW + 120} ${VH + 140}`} className={styles.svg} role="img" aria-label="Türkiye haritası: İstanbul, Ankara ve İzmir">
+    <svg viewBox={`-60 -70 ${VW + 120} ${VH + 140}`} className={styles.svg} role="img" aria-label={label}>
       <path data-draw="outline" pathLength={1} d={TURKEY_PATH} className={styles.outline} />
 
       <path data-draw="istanbul" pathLength={1} d={arc(I)} className={styles.link} />

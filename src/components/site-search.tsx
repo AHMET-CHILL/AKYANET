@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useLocale, useT } from "@/i18n/client";
+import { useLocalizedRouter } from "@/i18n/client";
 import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { queryWords, rankPages } from "@/lib/search";
@@ -9,18 +9,13 @@ import { fold } from "@/lib/text";
 import type { SitePage } from "@/lib/site-index";
 import styles from "./site-search.module.css";
 
-/** Kutu boşken: bölümler ve sık aranan kelimeler */
-const SECTIONS = [
-  { href: "/cozumler", title: "Çözümler", text: "8 alan, 61 çözüm" },
-  { href: "/projeler", title: "Projeler", text: "16 ülkede 20 proje" },
-  { href: "/referanslar", title: "Referanslar", text: "Veri merkezi projeleri" },
-  { href: "/iletisim", title: "İletişim", text: "Projenizi konuşalım" },
-];
-const SUGGESTIONS = ["Veri merkezi", "DCIM", "Termal test", "UPS", "Zayıf akım", "Karbon", "RTÜK"];
 
 /** Sayfa listesi yalnız arama ilk açıldığında yüklenir (menü paketini büyütmez) */
-let pagesPromise: Promise<SitePage[]> | null = null;
-const loadPages = () => (pagesPromise ??= import("@/lib/site-index").then((m) => m.sitePages()));
+const pagesPromises = new Map<string, Promise<SitePage[]>>();
+const loadPages = (locale: "tr" | "en" | "it") => {
+  if (!pagesPromises.has(locale)) pagesPromises.set(locale, import("@/i18n/site-pages").then((m) => m.sitePagesIn(locale)));
+  return pagesPromises.get(locale)!;
+};
 
 /** Kutunun köşeleri: sitedeki kartlarla aynı (yuvarlak 6, sağ üst kesik 24) */
 const RADIUS = 6;
@@ -62,6 +57,9 @@ type Geo = {
  * Kapanırken aynı çizgiler büyütece geri döner. Arka plan bulanıklaşır.
  */
 export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
+  const locale = useLocale();
+  const t = useT().search;
+  const sec = (name: string) => t.sectionNames[name] ?? name;
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState("");
   const [pages, setPages] = useState<SitePage[] | null>(null);
@@ -78,7 +76,7 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
   const morphRef = useRef<SVGSVGElement>(null);
   const raf = useRef(0);
   const closing = useRef(false);
-  const router = useRouter();
+  const router = useLocalizedRouter();
   const id = useId();
 
   const words = queryWords(q);
@@ -102,10 +100,10 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
    */
   const related = (p: SitePage) => {
     const kids = childrenOf(p.path);
-    if (kids.length) return { label: "Bu sayfanın altında", items: kids };
+    if (kids.length) return { label: t.underThis, items: kids };
     const up = parentPath(p.path);
     return {
-      label: `${byPath.get(up)?.title ?? p.section} altında`,
+      label: t.under(byPath.get(up)?.title ?? sec(p.section)),
       items: up === "/" ? [] : childrenOf(up).filter((x) => x.path !== p.path),
     };
   };
@@ -191,7 +189,7 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
     onOpen?.();
     closing.current = false;
     setOpen(true);
-    loadPages().then(setPages);
+    loadPages(locale).then(setPages);
   };
 
   const hide = (then?: () => void) => {
@@ -317,14 +315,14 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
   const dialog = open ? (
     <div ref={overlayRef} className={styles.overlay} onMouseDown={(e) => e.target === e.currentTarget && hide()}>
       <div ref={frameRef} className={styles.frame} data-hidden="">
-        <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label="Sitede ara">
+        <div ref={panelRef} className={styles.panel} role="dialog" aria-modal="true" aria-label={t.open}>
           <div ref={fieldRef} className={styles.field}>
             <SearchIcon className={styles.fieldIcon} />
             <input
               ref={inputRef}
               type="search"
               className={styles.input}
-              placeholder="Sitede arayın: çözüm, proje, sektör"
+              placeholder={t.placeholder}
               value={q}
               onChange={(e) => {
                 setQ(e.target.value);
@@ -338,7 +336,7 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
               autoComplete="off"
               spellCheck={false}
             />
-            <button type="button" className={styles.close} onClick={() => hide()} aria-label="Aramayı kapat">
+            <button type="button" className={styles.close} onClick={() => hide()} aria-label={t.close}>
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M5 5l10 10M15 5 5 15" />
               </svg>
@@ -349,9 +347,9 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
             {!searching && (
               <div className={styles.start}>
                 <div>
-                  <p className={styles.label}>Bölümler</p>
+                  <p className={styles.label}>{t.sections}</p>
                   <ul className={styles.sections}>
-                    {SECTIONS.map((x) => (
+                    {t.quick.map((x) => (
                       <li key={x.href}>
                         <Link href={x.href} onClick={(e) => onLink(e, x.href)}>
                           <span className={styles.secTitle}>{x.title}</span>
@@ -362,9 +360,9 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
                   </ul>
                 </div>
                 <div>
-                  <p className={styles.label}>Sık arananlar</p>
+                  <p className={styles.label}>{t.popular}</p>
                   <ul className={styles.suggest}>
-                    {SUGGESTIONS.map((s) => (
+                    {t.suggestions.map((s) => (
                       <li key={s}>
                         <button
                           type="button"
@@ -385,9 +383,9 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
 
             {searching && pages && results.length === 0 && (
               <p className={styles.empty}>
-                “{q.trim()}” için sonuç bulunamadı. Başka bir kelime deneyin ya da{" "}
+                {t.noResults(q.trim())}{" "}
                 <Link href="/iletisim" onClick={(e) => onLink(e, "/iletisim")}>
-                  bize yazın
+                  {t.writeUs}
                 </Link>
                 .
               </p>
@@ -395,7 +393,7 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
 
             {searching && results.length > 0 && (
               <div className={styles.results}>
-                <div id={`${id}-list`} className={styles.list} role="listbox" aria-label="Sonuçlar">
+                <div id={`${id}-list`} className={styles.list} role="listbox" aria-label={t.results}>
                   {results.map((p, i) => (
                     <Link
                       key={p.path}
@@ -411,7 +409,7 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
                       <span className={styles.itemTitle}>
                         <Marked text={p.title} words={words} />
                       </span>
-                      <span className={styles.itemCrumb}>{[p.section, ...crumb(p).slice(1)].join(" › ")}</span>
+                      <span className={styles.itemCrumb}>{[sec(p.section), ...crumb(p).slice(1)].join(" › ")}</span>
                       <span className={styles.itemDesc}>
                         <Marked text={p.description} words={words} />
                       </span>
@@ -421,8 +419,8 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
 
                 {/* Seçili sonucun önizlemesi (geniş ekranda) */}
                 {current && (
-                  <aside key={current.path} className={styles.preview} aria-label="Seçili sonuç">
-                    <p className={styles.previewCrumb}>{[current.section, ...crumb(current).slice(1)].join(" › ")}</p>
+                  <aside key={current.path} className={styles.preview} aria-label={t.selected}>
+                    <p className={styles.previewCrumb}>{[sec(current.section), ...crumb(current).slice(1)].join(" › ")}</p>
                     <p className={styles.previewTitle}>{current.title}</p>
                     <p className={styles.previewText}>{current.description}</p>
                     {(() => {
@@ -442,17 +440,17 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
                             ))}
                           </ul>
                           {r.items.length > shown.length && (
-                            <p className={styles.relatedMore}>ve {r.items.length - shown.length} sayfa daha</p>
+                            <p className={styles.relatedMore}>{t.more(r.items.length - shown.length)}</p>
                           )}
                         </div>
                       );
                     })()}
                     <div className={styles.previewFoot}>
                       <Link href={current.path} className={styles.previewGo} onClick={(e) => onLink(e, current.path)}>
-                        Sayfaya git
+                        {t.go}
                       </Link>
                       <span className={styles.previewKey}>
-                        ya da <kbd>Enter</kbd>
+                        {t.or} <kbd>Enter</kbd>
                       </span>
                     </div>
                   </aside>
@@ -478,12 +476,12 @@ export function SiteSearch({ onOpen }: { onOpen?: () => void }) {
         type="button"
         className={styles.trigger}
         data-open={open || undefined}
-        aria-label="Sitede ara"
+        aria-label={t.open}
         aria-haspopup="dialog"
         aria-keyshortcuts="Control+K Meta+K /"
         onClick={show}
-        onPointerEnter={() => void loadPages()}
-        onFocus={() => void loadPages()}
+        onPointerEnter={() => void loadPages(locale)}
+        onFocus={() => void loadPages(locale)}
       >
         <SearchIcon className={styles.triggerIcon} />
       </button>

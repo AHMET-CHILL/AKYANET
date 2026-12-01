@@ -92,7 +92,8 @@ export function cardToHero({ card, radius, model, snapshot, heroSnapshot, text, 
     return e;
   };
   const textBox = document.createElement("div");
-  Object.assign(textBox.style, { padding: "0 var(--frame-x) clamp(28px, 7vh, 80px)" });
+  // Aile sayfasındaki .text ile aynı pay (cozumler/[slug]/page.module.css)
+  Object.assign(textBox.style, { padding: "0 clamp(24px, 4vw, 64px) clamp(28px, 7vh, 80px) var(--frame-x)" });
   const actions = document.createElement("div");
   Object.assign(actions.style, { display: "flex", alignItems: "center", gap: "18px", marginTop: "28px" });
   actions.append(
@@ -117,12 +118,26 @@ export function cardToHero({ card, radius, model, snapshot, heroSnapshot, text, 
     el("p", { marginBottom: "12px", fontSize: "15px", color: "var(--ink-soft)" }, text.group),
     el(
       "p",
-      { maxWidth: "12em", fontSize: "clamp(40px, 6vw, 80px)", lineHeight: "1", fontWeight: "650", letterSpacing: "-0.04em", textWrap: "balance" } as Partial<CSSStyleDeclaration>,
+      {
+        maxWidth: "12em",
+        fontSize: "clamp(40px, 6vw, 80px)",
+        lineHeight: "1",
+        fontWeight: "650",
+        letterSpacing: "-0.04em",
+        textWrap: "balance",
+      } as Partial<CSSStyleDeclaration>,
       text.title,
     ),
     el(
       "p",
-      { maxWidth: "32em", marginTop: "18px", fontSize: "clamp(16px, 1.5vw, 19px)", lineHeight: "1.55", color: "var(--ink-soft)", textWrap: "pretty" } as Partial<CSSStyleDeclaration>,
+      {
+        maxWidth: "32em",
+        marginTop: "18px",
+        fontSize: "clamp(16px, 1.5vw, 19px)",
+        lineHeight: "1.55",
+        color: "var(--ink-soft)",
+        textWrap: "pretty",
+      } as Partial<CSSStyleDeclaration>,
       text.lead,
     ),
     actions,

@@ -18,26 +18,30 @@ export function getCardModels() {
 export const clock = () => performance.now() / 1000;
 
 /**
- * Halkaya gelmeden önce: çizici kurulur ve her model bir kez çizilerek
- * derlenir. Her model ayrı bir boş anda (en geç 300 ms sonra) ısıtılır; iş
- * birkaç saniyede, ziyaretçi henüz sayfanın üstündeyken biter ve tek uzun
- * iş kaydırmayı dondurmaz. (Sayfadaki animasyonlar tarayıcıyı nadiren boş
- * bıraktığı için bekleme süresi kısa tutulur.)
+ * Halkaya gelmeden önce: çizici kurulur ve her model bir kez derlenip
+ * çizilir. Hero'nun açılış dönüşü bitene kadar (sayfa yüklendikten ~2 sn
+ * sonra) beklenir; yoksa çizicinin kurulumu ve derleme açılışı takılttırır.
+ * Sonra her model ayrı bir boş anda, sırayla ısıtılır.
  */
+const AFTER_INTRO_MS = 2800;
 let warming: Promise<void> | null = null;
 export function warmCardModels() {
   if (typeof window === "undefined") return Promise.resolve();
   const idle = (fn: () => void) =>
-    "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 300 }) : setTimeout(fn, 60);
+    "requestIdleCallback" in window ? window.requestIdleCallback(fn, { timeout: 400 }) : setTimeout(fn, 60);
+  const afterIntro = (fn: () => void) => {
+    const go = () => setTimeout(() => idle(fn), AFTER_INTRO_MS);
+    if (document.readyState === "complete") go();
+    else window.addEventListener("load", go, { once: true });
+  };
   warming ??= new Promise<void>((done) => {
-    idle(() =>
+    afterIntro(() =>
       getCardModels().then((m) => {
         const queue = m.slugs;
         const next = () => {
           const slug = queue.shift();
           if (!slug) return done();
-          m.warm(slug);
-          idle(next);
+          m.warm(slug).then(() => idle(next));
         };
         idle(next);
       }),

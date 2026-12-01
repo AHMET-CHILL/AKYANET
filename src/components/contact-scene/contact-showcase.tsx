@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { Showcase } from "./showcase";
 import styles from "./contact-showcase.module.css";
+import { useLocale } from "@/i18n/client";
 
 /**
  * İletişim sayfasındaki 3B vitrin (showcase.ts): sade bir veri merkezi modülü,
@@ -11,6 +12,8 @@ import styles from "./contact-showcase.module.css";
  * dışındayken çizim durur.
  */
 export function ContactShowcase() {
+  const locale = useLocale();
+  const label = locale === "tr" ? "Veri merkezi modülünün üç boyutlu görünümü" : locale === "en" ? "Three-dimensional view of a data centre module" : "Vista tridimensionale di un modulo data center";
   const boxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -75,7 +78,7 @@ export function ContactShowcase() {
         ref={canvasRef}
         className={styles.canvas}
         role="img"
-        aria-label="Veri merkezi modülünün üç boyutlu görünümü"
+        aria-label={label}
       />
     </div>
   );

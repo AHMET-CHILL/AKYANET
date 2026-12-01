@@ -98,7 +98,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Veri merkezinizin performansını bir üst seviyeye taşıyın",
       text: "Kritik dijital altyapılarınız için tasarım, test, analiz ve yönetim süreçlerinde AKYA Group ile çalışın.",
     },
-    image: "/cozumler/veri-merkezi.jpeg",
+    image: "/cozumler/veri-merkezi-3b.jpg",
     subs: [
       {
         slug: "veri-merkezi-insaasi",
@@ -265,7 +265,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Kritik altyapınızı tek merkezden yönetin",
       text: "Veri merkeziniz, teknik odanız veya kritik tesisiniz için DCIM yazılımı ve izleme altyapısı kurgulamak üzere AKYA Group ile iletişime geçin.",
     },
-    image: "/cozumler/dcim-yazilimlari.jpg",
+    image: "/cozumler/dcim-yazilimlari-3b.jpg",
     subs: [
       {
         slug: "scada-entegrasyonu",
@@ -408,7 +408,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Zayıf akım altyapınızı geleceğe hazırlayın",
       text: "Veri, güvenlik, haberleşme ve izleme sistemleriniz için ölçeklenebilir ve yönetilebilir dijital altyapılar tasarlayalım.",
     },
-    image: "/cozumler/zayif-akim-sistemleri.jpg",
+    image: "/cozumler/zayif-akim-sistemleri-3b.jpg",
     subs: [
       {
         slug: "pdks-personel-devam-kontrol-sistemi",
@@ -551,7 +551,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Kritik tesisinizin termal performansını birlikte değerlendirelim",
       text: "Sıcaklık dağılımını, hava akışını ve soğutma altyapısını ölçerek riskleri görünür, iyileştirme adımlarını uygulanabilir hale getirelim.",
     },
-    image: "/cozumler/termal-testler.jpeg",
+    image: "/cozumler/termal-testler-3b.jpg",
     subs: [
       {
         slug: "goruntu-isleme",
@@ -673,7 +673,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Kritik tesisinizin basınç performansını birlikte değerlendirelim",
       text: "Hava sızdırmazlığını, basınç dengesini ve containment performansını ölçerek kayıpları görünür, iyileştirme adımlarını uygulanabilir hale getirelim.",
     },
-    image: "/cozumler/basinc-testleri.png",
+    image: "/cozumler/basinc-testleri-3b.jpg",
     subs: [
       {
         slug: "basinc-ve-hava-akisi-izleme",
@@ -769,7 +769,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "PoE kapasitenizi birlikte değerlendirelim",
       text: "Güç bütçesini, switch kapasitesini, kablolama uygunluğunu ve cihaz yüklerini analiz ederek güvenilir ve büyümeye hazır bir altyapı oluşturalım.",
     },
-    image: "/cozumler/poe-analizleri.png",
+    image: "/cozumler/poe-analizleri-3b.jpg",
     subs: [
       {
         slug: "personel-isyeri-verimliligi-cozumleri",
@@ -891,7 +891,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Karbon etkinizi ölçün, operasyonlarınızı optimize edin",
       text: "Tesisinizin karbon etkisini görünür hale getirin ve sürdürülebilirlik hedeflerinize mühendislik temelli bir yol haritasıyla ilerleyin.",
     },
-    image: "/cozumler/karbon-analizi.png",
+    image: "/cozumler/karbon-analizi-3b.jpg",
     subs: [
       {
         slug: "karbon-raporlama-ve-veri-analitigi",
@@ -996,7 +996,7 @@ export const solutionFamilies: SolutionFamily[] = [
       title: "Su tüketiminizi ölçün, kaynak verimliliğinizi artırın",
       text: "Tesisinizin su kullanım profilini analiz edin, verimlilik fırsatlarını belirleyin ve sürdürülebilir operasyon hedeflerinize ölçülebilir adımlarla ilerleyin.",
     },
-    image: "/cozumler/su-analizi.png",
+    image: "/cozumler/su-analizi-3b.jpg",
     subs: [
       {
         slug: "atik-su-aritma-simulasyon-yazilimi",

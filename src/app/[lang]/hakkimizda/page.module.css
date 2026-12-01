@@ -211,9 +211,10 @@
 
 /* ---------- Yasal uyarı sayfası ---------- */
 
+/* Metin en fazla 860 px; kenar payı bu genişliğe eklenir */
 .doc {
   --inset: clamp(20px, 4vw, 64px);
-  max-width: 860px;
+  max-width: calc(860px + var(--page-x) * 2);
   padding: clamp(48px, 9vh, 104px) var(--page-x) 0;
 }
 

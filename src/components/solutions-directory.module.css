@@ -191,7 +191,13 @@
   right: 0;
   width: 23px;
   height: 22px;
-  background: linear-gradient(to bottom left, transparent calc(50% - 1.5px), var(--accent) calc(50% - 1.5px), var(--accent) calc(50% + 0.5px), transparent calc(50% + 0.5px));
+  background: linear-gradient(
+    to bottom left,
+    transparent calc(50% - 1.5px),
+    var(--accent) calc(50% - 1.5px),
+    var(--accent) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
 }
 
 /* Alan satırı: fotoğraf, ad ve tanım, alt çözümler */
@@ -423,5 +429,13 @@
   .barLink::after,
   .subGroup li {
     transition: none;
+  }
+}
+
+/* Dar ekranda sağ kenar solar: çubuğun yana kaydığını gösterir */
+@media (max-width: 900px) {
+  .barInner {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    padding-right: 32px; /* son sekme solan kenarın altında kalmasın */
   }
 }

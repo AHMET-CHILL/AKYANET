@@ -384,22 +384,25 @@
   border-radius: 4px;
 }
 
-@media (max-width: 640px) {
-  /*
-   * Dar ekranda kartın boyu ekran genişliğinden gelir (genişliğin ~%46'sı);
-   * halka alanı tüm yüksekliği alırsa başlıkla şerit arasında büyük boşluk
-   * kalıyordu. Alan kart boyuna göre sınırlanır, başlık ve şerit birlikte
-   * dikeyde ortalanır.
-   */
+/*
+ * Dikey ekranda (telefon, dik tutulan tablet) kartın boyu ekran genişliğinden
+ * gelir; halka alanı tüm yüksekliği alırsa başlıkla şerit arasında ve altında
+ * büyük boşluk kalıyordu. Alan kart boyuna göre sınırlanır, başlık ve şerit
+ * birlikte dikeyde ortalanır.
+ */
+@media (max-aspect-ratio: 4/5) {
   .sticky {
     justify-content: center;
   }
 
   .stage {
     flex: 0 1 auto;
-    height: 100vw;
+    height: min(100vw, 64svh);
+    margin-top: 0;
   }
+}
 
+@media (max-width: 640px) {
   .insideShade {
     background: linear-gradient(to top, rgb(6 14 34 / 0.85) 0%, rgb(6 14 34 / 0.45) 55%, rgb(6 14 34 / 0.1) 100%);
   }

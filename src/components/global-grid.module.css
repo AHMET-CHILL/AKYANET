@@ -221,3 +221,14 @@
   line-height: 1.3;
   color: var(--ink);
 }
+
+/* Dar ekranda harita küçülür: numaralar okunmaz olur, işaretler nokta olarak kalır (numaralı liste hemen altta) */
+@media (max-width: 640px) {
+  .mark text {
+    display: none;
+  }
+
+  .mark circle {
+    stroke-width: 1.5;
+  }
+}

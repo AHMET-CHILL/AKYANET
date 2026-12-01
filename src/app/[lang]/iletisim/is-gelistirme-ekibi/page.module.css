@@ -1,0 +1,101 @@
+/*
+ * Satış ve iş geliştirme ekibi. Sayfa başı ve bölüm düzeni /projeler'in okuma
+ * düzeninden (projeler/page.module.css); burada yalnız kişi listesi.
+ */
+
+/* Sayfa başıyla ekip arasında büyük bölüm boşluğu yerine kısa bir pay */
+section.team {
+  padding-top: clamp(8px, 2vh, 24px);
+}
+
+/* CEO: açık zeminli, sağ üst köşesi kesik kutu (sitedeki kartlarla aynı) */
+.lead {
+  --cut: 28px;
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px 40px;
+  padding: clamp(26px, 3vw, 40px);
+  border-radius: 6px;
+  background: var(--mist);
+  clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%);
+}
+
+.lead::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: var(--cut);
+  height: var(--cut);
+  background: linear-gradient(to top right, transparent calc(50% - 1.5px), var(--akya) calc(50% - 1.5px), var(--akya) 50%, transparent 50%);
+}
+
+.role {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ink-soft);
+}
+
+.leadName {
+  margin: 6px 0 8px;
+  font-size: clamp(28px, 2.8vw, 36px);
+  line-height: 1.1;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.email {
+  font-size: 16px;
+  color: var(--ink-soft);
+  text-decoration: underline;
+  text-decoration-color: var(--line);
+  text-underline-offset: 4px;
+}
+
+.email:hover {
+  color: var(--akya);
+  text-decoration-color: currentColor;
+}
+
+/* Diğerleri: ad ve unvan | e-posta; ince çizgili satırlar */
+.people {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.person {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 32px;
+  padding: 22px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.name {
+  margin: 0 0 2px;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.general {
+  margin: 32px 0 0;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ink-soft);
+}
+
+.general a {
+  margin-top: 0;
+}
+
+@media (max-width: 760px) {
+  .person {
+    grid-template-columns: 1fr;
+  }
+}

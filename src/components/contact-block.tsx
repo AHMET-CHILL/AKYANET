@@ -1,6 +1,7 @@
 "use client";
 
 import type { Ref } from "react";
+import { useT } from "@/i18n/client";
 import { contact } from "@/lib/contact";
 import { ContactFlow } from "./contact-flow";
 import { SocialLinks } from "./social-links";
@@ -12,6 +13,7 @@ import styles from "./contact-block.module.css";
  * adres simgesi dışarıdan verilebilir (pinSlot: işaretin oturacağı yer).
  */
 export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
+  const t = useT().contact;
   return (
     <ul className={styles.info}>
       <li>
@@ -19,8 +21,8 @@ export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
           {!pinSlot && <PinIcon />}
         </span>
         <span>
-          <span className={styles.label}>Lokasyon</span>
-          <span className={styles.value}>{contact.address}</span>
+          <span className={styles.label}>{t.location}</span>
+          <span className={styles.value}>{t.address}</span>
         </span>
       </li>
       <li>
@@ -31,7 +33,7 @@ export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
           </svg>
         </span>
         <span>
-          <span className={styles.label}>E-posta</span>
+          <span className={styles.label}>{t.email}</span>
           <a className={styles.value} href={`mailto:${contact.email}`}>
             {contact.email}
           </a>
@@ -44,7 +46,7 @@ export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
           </svg>
         </span>
         <span>
-          <span className={styles.label}>Telefon</span>
+          <span className={styles.label}>{t.phone}</span>
           <a className={styles.value} href={contact.phoneHref}>
             {contact.phone}
           </a>
@@ -60,7 +62,7 @@ export function ContactInfo({ pinSlot }: { pinSlot?: Ref<HTMLSpanElement> }) {
           </svg>
         </span>
         <span>
-          <span className={styles.label}>Bizi takip edin</span>
+          <span className={styles.label}>{t.follow}</span>
           <SocialLinks labels className={styles.social} />
         </span>
       </li>
@@ -83,14 +85,15 @@ export { ContactFlow as ContactForm };
 
 /** Tam bölüm: dar ekranda ana sayfada ve /iletisim sayfasında */
 export function ContactSection({ as: H = "h2", idPrefix }: { as?: "h1" | "h2"; idPrefix?: string }) {
+  const t = useT().contact;
   const titleId = `${idPrefix ?? "c"}-baslik`;
   return (
     <section className={styles.section} aria-labelledby={titleId}>
       <div className={styles.side}>
         <H id={titleId} className={styles.title}>
-          {contact.title}
+          {t.title}
         </H>
-        <p className={styles.lead}>{contact.lead}</p>
+        <p className={styles.lead}>{t.lead}</p>
         <ContactInfo />
       </div>
       <div className={styles.formCol}>

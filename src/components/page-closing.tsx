@@ -1,9 +1,12 @@
-import Link from "next/link";
-import fam from "@/app/cozumler/[slug]/page.module.css";
+import { Link } from "@/i18n/client";
+import fam from "@/app/[lang]/cozumler/[slug]/page.module.css";
 import { ClosingBackdrop } from "@/components/closing-backdrop";
+import { dict } from "@/i18n/dict";
+import { getLocale } from "@/i18n/server";
 
 /** Sayfaların son bölümü: lacivert kapanış, iletişim ve telefon */
-export function PageClosing({ title, text, action = "Projenizi konuşalım" }: { title: string; text: string; action?: string }) {
+export async function PageClosing({ title, text, action }: { title: string; text: string; action?: string }) {
+  const cta = action ?? dict[await getLocale()].nav.cta;
   return (
     <section className={fam.closingWrap} aria-labelledby="kapanis-baslik">
       <div className={fam.closing}>
@@ -16,7 +19,7 @@ export function PageClosing({ title, text, action = "Projenizi konuşalım" }: {
         </div>
         <div className={fam.closingActions}>
           <Link href="/iletisim" className={fam.primary}>
-            {action}
+            {cta}
           </Link>
           <a href="tel:+903125112222" className={fam.phone}>
             0312 511 22 22

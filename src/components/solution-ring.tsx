@@ -1,9 +1,10 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useLocale, useT } from "@/i18n/client";
+import { useLocalizedRouter } from "@/i18n/client";
+import { familiesIn, groupName } from "@/i18n/data";
+import { homeTx } from "@/i18n/home";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { contact } from "@/lib/contact";
 import { cardToHero, modelBox } from "@/lib/frame-zoom";
 import { network } from "@/lib/network";
 import { processIntro, processSteps } from "@/lib/process";
@@ -22,7 +23,6 @@ const AUTO_MS = 5000; // otomatik dönüş aralığı
 const PERSPECTIVE = 1800; // solution-ring.module.css .stage ile aynı
 const SLEEVE = 26; // pistonun sabit gövdesi (ring/floor.ts ile aynı)
 const LIFT = 44; // öndeki kartın pistonunun uzama miktarı
-const total = solutionFamilies.reduce((n, f) => n + f.subs.length, 0);
 
 /* Çalışma yaklaşımına kaydırma yolculuğu (ekran yüksekliği birimi) */
 const RING = 0.3; // halka olduğu gibi durur
@@ -87,7 +87,44 @@ const norm = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
  * Dar ekranda halka aynı kalır, adımlar, harita ve iletişim alt alta gelir.
  */
 export function SolutionRing() {
-  const router = useRouter();
+  const router = useLocalizedRouter();
+  const locale = useLocale();
+  const t = useT();
+  const families = familiesIn(locale);
+  const translated = locale === "tr" ? null : homeTx[locale];
+  const process = translated?.process ?? processIntro;
+  const steps = translated
+    ? processSteps.map((step, i) => ({ ...step, name: translated.process.steps[i].name, text: translated.process.steps[i].text }))
+    : processSteps;
+  const net = translated ? { ...network, ...translated.network } : network;
+  const total = families.reduce((n, family) => n + family.subs.length, 0);
+  const ui =
+    locale === "en"
+      ? {
+          solutions: "Our solution areas",
+          lead: `From digital infrastructure to sustainability analysis: ${N} areas, ${total} solutions.`,
+          prev: "Previous area",
+          next: "Next area",
+          review: "View",
+          subs: (n: number) => `${n} solutions`,
+        }
+      : locale === "it"
+        ? {
+            solutions: "Le nostre aree di soluzione",
+            lead: `Dall'infrastruttura digitale all'analisi di sostenibilità: ${N} aree, ${total} soluzioni.`,
+            prev: "Area precedente",
+            next: "Area successiva",
+            review: "Scopri",
+            subs: (n: number) => `${n} soluzioni`,
+          }
+        : {
+            solutions: "Çözüm alanlarımız",
+            lead: `Dijital altyapıdan sürdürülebilirlik analizine ${N} alan, ${total} alt çözüm.`,
+            prev: "Önceki alan",
+            next: "Sonraki alan",
+            review: "İncele",
+            subs: (n: number) => `${n} alt çözüm`,
+          };
   const [front, setFront] = useState(0);
   const [stepIdx, setStepIdx] = useState(0);
   const [loc, setLoc] = useState<string | undefined>(undefined);
@@ -135,8 +172,8 @@ export function SolutionRing() {
 
   // Öndeki kartın sayfası önceden hazırlanır: tıklayınca beklemesin
   useEffect(() => {
-    router.prefetch(`/cozumler/${solutionFamilies[front].slug}`);
-  }, [front, router]);
+    router.prefetch(`/cozumler/${families[front].slug}`);
+  }, [families, front, router]);
 
   // Öne gelen kart (anime.js): yazıları sırayla belirir, alt çözüm sayısı sayarak artar
   useEffect(() => {
@@ -144,8 +181,8 @@ export function SolutionRing() {
     const card = cardRefs.current[front];
     const countEl = card?.querySelector<HTMLElement>("[data-count]");
     if (!card || !countEl) return;
-    const n = solutionFamilies[front].subs.length;
-    const label = (v: number) => `${v} alt çözüm`;
+    const n = families[front].subs.length;
+    const label = ui.subs;
     let cancelled = false;
     let anims: { revert(): unknown }[] = [];
     import("animejs").then(({ animate, stagger }) => {
@@ -174,7 +211,7 @@ export function SolutionRing() {
       anims.forEach((a) => a.revert());
       countEl.textContent = label(n);
     };
-  }, [front]);
+  }, [families, front, ui.subs]);
 
   // Kadranın ortasındaki yazı adım değişince yumuşakça yenilenir (anime.js)
   useEffect(() => {
@@ -202,7 +239,7 @@ export function SolutionRing() {
     let raf = 0;
     let angle = target.current;
     const ctxs: (CanvasRenderingContext2D | null)[] = [];
-    const lifts = solutionFamilies.map((_, i) => (i === frontRef.current ? 1 : 0));
+    const lifts = families.map((_, i) => (i === frontRef.current ? 1 : 0));
     let floor: TurntableFloor | null = null;
     let floorSize = "";
     let shownU = -1;
@@ -281,7 +318,7 @@ export function SolutionRing() {
       const u = shownU;
       const gather = easeIO(span(u, GATHER));
       const tilt = easeIO(span(u, TILT));
-      const progress = clamp01((u - DIAL) / (processSteps.length * STEP_U));
+      const progress = clamp01((u - DIAL) / (steps.length * STEP_U));
       const mm = easeIO(span(u, MAP)); // kadran → Ankara
       const cc = span(u, CITIES); // şehirler
       const zz = easeIO(span(u, ZOOM)); // Ankara'ya yakınlaşma, iletişim
@@ -380,7 +417,7 @@ export function SolutionRing() {
           cv.height = h;
         }
         models.ensure(w, h);
-        models.render(solutionFamilies[i].slug, w, h, t, i === frontRef.current, !reduce);
+        models.render(families[i].slug, w, h, t, i === frontRef.current, !reduce);
         const ctx = (ctxs[i] ??= cv.getContext("2d"));
         if (!ctx || models.lost) return;
         ctx.clearRect(0, 0, w, h);
@@ -492,7 +529,7 @@ export function SolutionRing() {
           dial.style.opacity = String(show);
           dial.style.visibility = show <= 0 ? "hidden" : "visible";
           arc?.seek(progress * ARC_MS);
-          const a = Math.min(processSteps.length - 1, Math.floor(progress * processSteps.length));
+          const a = Math.min(steps.length - 1, Math.floor(progress * steps.length));
           if (a !== lastStep) {
             lastStep = a;
             setStepIdx(a);
@@ -652,7 +689,7 @@ export function SolutionRing() {
     hold.current = true;
 
     // Sayfadaki kadrajla son görüntü: model aynı açıda, aynı boyda oraya oturur
-    const slug = solutionFamilies[i].slug;
+    const slug = families[i].slug;
     const m = modelBox(document.documentElement.clientWidth, window.innerHeight);
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const hero = models.snapshot(slug, Math.round(m.w * dpr), Math.round(m.h * dpr), clock());
@@ -664,10 +701,10 @@ export function SolutionRing() {
       snapshot: cv.toDataURL("image/png"),
       heroSnapshot: hero.toDataURL("image/png"),
       text: {
-        group: solutionFamilies[i].group,
-        title: solutionFamilies[i].heroTitle,
-        lead: solutionFamilies[i].heroLead,
-        count: `${solutionFamilies[i].subs.length} alt çözüm`,
+        group: families[i].group,
+        title: families[i].heroTitle,
+        lead: families[i].heroLead,
+        count: ui.subs(families[i].subs.length),
         action: "Hizmet kapsamını görün",
       },
       navigate: () => router.push(`/cozumler/${slug}`),
@@ -697,34 +734,32 @@ export function SolutionRing() {
             <div className={styles.heads}>
               <div ref={headARef}>
                 <h2 id="cozumler-baslik" className={styles.title}>
-                  Çözüm alanlarımız
+                  {ui.solutions}
                 </h2>
-                <p className={styles.lead}>
-                  Dijital altyapıdan sürdürülebilirlik analizine {N} alan, {total} alt çözüm.
-                </p>
+                <p className={styles.lead}>{ui.lead}</p>
               </div>
               {desktop && (
                 <div ref={headBRef} className={styles.headB}>
                   <h2 id="yaklasim-baslik" className={styles.title}>
-                    {processIntro.title}
+                    {process.title}
                   </h2>
-                  <p className={styles.lead}>{processIntro.lead}</p>
+                  <p className={styles.lead}>{process.lead}</p>
                 </div>
               )}
               {desktop && (
                 <div ref={headCRef} className={styles.headB}>
                   <h2 id="ag-baslik" className={styles.title}>
-                    {network.title}
+                    {net.title}
                   </h2>
-                  <p className={styles.lead}>{network.lead}</p>
+                  <p className={styles.lead}>{net.lead}</p>
                 </div>
               )}
               {desktop && (
                 <div ref={headDRef} className={styles.headB}>
                   <h2 id="iletisim-baslik" className={styles.title}>
-                    {contact.title}
+                    {t.contact.title}
                   </h2>
-                  <p className={styles.lead}>{contact.lead}</p>
+                  <p className={styles.lead}>{t.contact.lead}</p>
                 </div>
               )}
             </div>
@@ -746,12 +781,12 @@ export function SolutionRing() {
 
             {/* Oklar halkanın iki yanında */}
             <div className={styles.controls} ref={controlsRef}>
-              <button type="button" className={styles.arrow} data-side="prev" aria-label="Önceki alan" onClick={() => step(-1)}>
+              <button type="button" className={styles.arrow} data-side="prev" aria-label={ui.prev} onClick={() => step(-1)}>
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M12.5 4.5 7 10l5.5 5.5" />
                 </svg>
               </button>
-              <button type="button" className={styles.arrow} data-side="next" aria-label="Sonraki alan" onClick={() => step(1)}>
+              <button type="button" className={styles.arrow} data-side="next" aria-label={ui.next} onClick={() => step(1)}>
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M7.5 4.5 13 10l-5.5 5.5" />
                 </svg>
@@ -767,7 +802,7 @@ export function SolutionRing() {
                   <g className={styles.deco}>
                     {Array.from({ length: TICKS }, (_, i) => {
                       const a = (i / TICKS) * Math.PI * 2;
-                      const major = i % (TICKS / processSteps.length) === 0;
+                      const major = i % (TICKS / steps.length) === 0;
                       const r0 = major ? 89 : 91;
                       const r1 = major ? 101 : 96;
                       const d = `M${Math.sin(a) * r0} ${-Math.cos(a) * r0} L${Math.sin(a) * r1} ${-Math.cos(a) * r1}`;
@@ -778,8 +813,8 @@ export function SolutionRing() {
                         </g>
                       );
                     })}
-                    {processSteps.map((st, i) => {
-                      const a = ((i + 0.5) / processSteps.length) * Math.PI * 2;
+                    {steps.map((st, i) => {
+                      const a = ((i + 0.5) / steps.length) * Math.PI * 2;
                       const x = Math.sin(a) * 118;
                       const y = -Math.cos(a) * 118;
                       return (
@@ -801,10 +836,10 @@ export function SolutionRing() {
                 </svg>
                 <div ref={dialTextRef} className={styles.dialText}>
                   <p className={styles.dialNo}>
-                    {String(stepIdx + 1).padStart(2, "0")} / {String(processSteps.length).padStart(2, "0")}
+                    {String(stepIdx + 1).padStart(2, "0")} / {String(steps.length).padStart(2, "0")}
                   </p>
-                  <h3 className={styles.dialName}>{processSteps[stepIdx].name}</h3>
-                  <p className={styles.dialBody}>{processSteps[stepIdx].text}</p>
+                  <h3 className={styles.dialName}>{steps[stepIdx].name}</h3>
+                  <p className={styles.dialBody}>{steps[stepIdx].text}</p>
                 </div>
               </div>
             )}
@@ -815,9 +850,9 @@ export function SolutionRing() {
                   <NetworkMap active={loc} />
                 </div>
                 <div ref={netPanelRef} className={styles.netPanel} aria-labelledby="ag-baslik">
-                  <p className={styles.netText}>{network.text}</p>
+                  <p className={styles.netText}>{net.text}</p>
                   <ul className={styles.netList}>
-                    {network.locations.map((l) => (
+                    {net.locations.map((l) => (
                       <li key={l.key} data-active={loc === l.key || undefined}>
                         {l.name}
                       </li>
@@ -837,7 +872,7 @@ export function SolutionRing() {
                 </div>
               </>
             )}
-            {solutionFamilies.map((f, i) => (
+            {families.map((f, i) => (
               <Link
                 key={f.slug}
                 href={`/cozumler/${f.slug}`}
@@ -846,7 +881,7 @@ export function SolutionRing() {
                 }}
                 className={styles.card}
                 data-front={i === front || undefined}
-                aria-label={`${f.name}: ${f.subs.length} alt çözüm`}
+                aria-label={`${f.name}: ${ui.subs(f.subs.length)}`}
                 onClick={onCardClick(i)}
                 onFocus={() => i !== frontRef.current && turnTo(i)}
                 draggable={false}
@@ -859,7 +894,7 @@ export function SolutionRing() {
                     className={styles.canvas}
                   />
                   <span className={styles.count} data-count>
-                    {f.subs.length} alt çözüm
+                    {ui.subs(f.subs.length)}
                   </span>
                 </span>
                 <span className={styles.body}>
@@ -870,8 +905,8 @@ export function SolutionRing() {
                     {f.summary}
                   </span>
                   <span className={styles.foot} data-reveal>
-                    <span className={styles.group}>{f.group}</span>
-                    <span className={styles.cta}>İncele</span>
+                    <span className={styles.group}>{groupName(f.group, locale)}</span>
+                    <span className={styles.cta}>{ui.review}</span>
                   </span>
                 </span>
               </Link>
@@ -884,26 +919,26 @@ export function SolutionRing() {
       {!desktop && (
         <section className={styles.mobileSteps} aria-labelledby="yaklasim-baslik-m">
           <h2 id="yaklasim-baslik-m" className={styles.title}>
-            {processIntro.title}
+            {process.title}
           </h2>
-          <p className={styles.lead}>{processIntro.lead}</p>
+          <p className={styles.lead}>{process.lead}</p>
           <div className={styles.mobileList}>
-            <ProcessSteps steps={processSteps} />
+            <ProcessSteps steps={steps} />
           </div>
         </section>
       )}
       {!desktop && (
         <section className={styles.mobileSteps} aria-labelledby="ag-baslik-m">
           <h2 id="ag-baslik-m" className={styles.title}>
-            {network.title}
+            {net.title}
           </h2>
-          <p className={styles.lead}>{network.lead}</p>
-          <p className={styles.netText}>{network.text}</p>
+          <p className={styles.lead}>{net.lead}</p>
+          <p className={styles.netText}>{net.text}</p>
           <div className={styles.mobileMap}>
             <NetworkMap />
           </div>
           <ul className={styles.netList}>
-            {network.locations.map((l) => (
+            {net.locations.map((l) => (
               <li key={l.key}>{l.name}</li>
             ))}
           </ul>

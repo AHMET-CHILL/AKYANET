@@ -1,26 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useLocale, useT } from "@/i18n/client";
+import { familiesIn, groupName } from "@/i18n/data";
 import { contact } from "@/lib/contact";
 import { solutionFamilies } from "@/lib/solutions";
 import styles from "./contact-flow.module.css";
 
-const STEPS = ["Konu", "Alan", "İhtiyaç", "İletişim"] as const;
+/**
+ * Formun içinde tutulan değerler (konu, alan) Türkçe anahtardır: iletişim
+ * sayfasındaki 3B sahne bunları izler. Ekranda ve e-postada geçerli dildeki
+ * karşılıkları yazılır.
+ */
 const UNSURE = "Henüz emin değilim";
-
-const QUESTIONS = [
-  "Nasıl yardımcı olabiliriz?",
-  "Hangi alanla ilgili?",
-  "Biraz anlatır mısınız?",
-  "Size nasıl ulaşalım?",
-];
-
-/** Seçilen konuya göre ihtiyaç adımının ipucu */
-const HINTS: Record<string, string> = {
-  "Bir projem var": "Tesisiniz, ihtiyacınız ve takviminiz: kısaca yazmanız yeterli.",
-  "Bilgi almak istiyorum": "Hangi çözüm ya da hizmet hakkında bilgi almak istersiniz?",
-  "İş ortaklığı konuşmak istiyorum": "Şirketiniz ve düşündüğünüz iş birliği hakkında kısaca yazın.",
-};
 
 /**
  * İletişim: çalışma yaklaşımının (kadran) ilk adımı gibi, tek seferde tek soru.
@@ -36,6 +28,14 @@ const HINTS: Record<string, string> = {
 export type FlowState = { step: number; topic: string | null; areas: string[]; need: string; done: boolean };
 
 export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; onChange?: (s: FlowState) => void }) {
+  const locale = useLocale();
+  const t = useT().contact;
+  const STEPS = t.steps;
+  const families = familiesIn(locale);
+  /** Türkçe anahtar → ekranda görünen ad */
+  const topicLabel = (k: string | null) => (k ? (t.topics[contact.topics.indexOf(k as (typeof contact.topics)[number])] ?? k) : k);
+  const areaLabel = (k: string) =>
+    k === UNSURE ? t.unsure : (families[solutionFamilies.findIndex((f) => f.name === k)]?.name ?? k);
   const [step, setStep] = useState(0);
   const [topic, setTopic] = useState<string | null>(null);
   const [areas, setAreas] = useState<string[]>([]);
@@ -90,17 +90,17 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
     const v = (k: string) => String(d.get(k) ?? "").trim();
     const name = `${v("ad")} ${v("soyad")}`.trim();
     const body = [
-      `Konu: ${topic}`,
-      areas.length ? `Alan: ${areas.join(", ")}` : null,
-      `Ad soyad: ${name}`,
-      `E-posta: ${v("eposta")}`,
-      v("telefon") ? `Telefon: ${v("telefon")}` : null,
+      `${t.mail.topic}: ${topicLabel(topic)}`,
+      areas.length ? `${t.mail.area}: ${areas.map(areaLabel).join(", ")}` : null,
+      `${t.mail.name}: ${name}`,
+      `${t.mail.email}: ${v("eposta")}`,
+      v("telefon") ? `${t.mail.phone}: ${v("telefon")}` : null,
       need.trim() ? `\n${need.trim()}` : null,
     ]
       .filter(Boolean)
       .join("\n");
-    const subject = `${topic} – ${name}`;
-    window.location.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    const subject = `${topicLabel(topic)} – ${name}`;
+    window.location.assign(`mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`);
     dir.current = 1;
     setSentTo(v("ad"));
   };
@@ -115,9 +115,9 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
 
   // Verilen cevaplar: tıklayınca o adıma dönülür
   const answers = [
-    topic,
-    areas.length ? (areas.length > 2 ? `${areas.length} alan` : areas.join(", ")) : step > 1 ? "Alan seçilmedi" : null,
-    need.trim() ? "Not eklendi" : step > 2 ? "Not yok" : null,
+    topicLabel(topic),
+    areas.length ? (areas.length > 2 ? t.areasCount(areas.length) : areas.map(areaLabel).join(", ")) : step > 1 ? t.noArea : null,
+    need.trim() ? t.noteAdded : step > 2 ? t.noNote : null,
   ];
 
   const done = sentTo !== null;
@@ -140,7 +140,7 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
           return (
             <li key={name} className={styles.step} data-state={state} aria-current={state === "now" ? "step" : undefined}>
               {canGo ? (
-                <button type="button" className={styles.stepBtn} onClick={() => go(i)} title={`${name} adımına dön`}>
+                <button type="button" className={styles.stepBtn} onClick={() => go(i)} title={t.backTo(name)}>
                   {label}
                 </button>
               ) : (
@@ -155,20 +155,20 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
         {done ? (
           <div className={styles.done}>
             <p className={styles.question} data-in>
-              Teşekkürler{sentTo ? `, ${sentTo}` : ""}.
+              {t.thanks(sentTo ?? "")}
             </p>
             <p className={styles.doneText} data-in>
-              Mesajınız e-posta programınızda hazırlandı; gönderdiğinizde ekibimize ulaşır. Program açılmadıysa{" "}
-              <a href={`mailto:${contact.email}`}>{contact.email}</a> adresine doğrudan yazabilirsiniz.
+              {t.doneText} <a href={`mailto:${contact.email}`}>{contact.email}</a>
+              {t.doneText2 === "." ? "." : ` ${t.doneText2}`}
             </p>
             <button type="button" className={styles.back} onClick={reset} data-in>
-              Yeni mesaj yaz
+              {t.newMessage}
             </button>
           </div>
         ) : (
           <>
             <h3 className={styles.question} key={`q${step}`} data-in>
-              {QUESTIONS[step]}
+              {t.questions[step]}
             </h3>
 
             {step === 0 && (
@@ -185,7 +185,7 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
                       }}
                     >
                       <span className={styles.topicNo}>{String(i + 1).padStart(2, "0")}</span>
-                      <span className={styles.topicName}>{t}</span>
+                      <span className={styles.topicName}>{topicLabel(t)}</span>
                       <svg viewBox="0 0 20 20" aria-hidden="true" className={styles.topicArrow}>
                         <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
                       </svg>
@@ -198,28 +198,28 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
             {step === 1 && (
               <div key="s1">
                 <ul className={styles.areas}>
-                  {solutionFamilies.map((f) => (
+                  {solutionFamilies.map((f, fi) => (
                     <li key={f.slug} data-in>
                       <button type="button" className={styles.area} aria-pressed={areas.includes(f.name)} onClick={() => toggleArea(f.name)}>
-                        <span className={styles.areaGroup}>{f.group}</span>
-                        <span className={styles.areaName}>{f.name}</span>
+                        <span className={styles.areaGroup}>{groupName(f.group, locale)}</span>
+                        <span className={styles.areaName}>{families[fi].name}</span>
                       </button>
                     </li>
                   ))}
                   <li data-in>
                     <button type="button" className={`${styles.area} ${styles.areaUnsure}`} aria-pressed={areas.includes(UNSURE)} onClick={() => toggleArea(UNSURE)}>
-                      <span className={styles.areaName}>{UNSURE}</span>
+                      <span className={styles.areaName}>{t.unsure}</span>
                     </button>
                   </li>
                 </ul>
-                <Nav onBack={() => go(0)} onNext={() => go(2)} next={areas.length ? "Devam" : "Atla"} />
+                <Nav onBack={() => go(0)} onNext={() => go(2)} next={areas.length ? t.next : t.skip} />
               </div>
             )}
 
             {step === 2 && (
               <div key="s2">
                 <label htmlFor={id("ihtiyac")} className={styles.srOnly}>
-                  İhtiyacınız
+                  {t.need}
                 </label>
                 <textarea
                   id={id("ihtiyac")}
@@ -227,24 +227,24 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
                   rows={4}
                   value={need}
                   onChange={(e) => setNeed(e.target.value)}
-                  placeholder={topic ? HINTS[topic] : ""}
+                  placeholder={topic ? (t.hints[contact.topics.indexOf(topic as (typeof contact.topics)[number])] ?? "") : ""}
                   data-in
                 />
-                <Nav onBack={() => go(1)} onNext={() => go(3)} next={need.trim() ? "Devam" : "Atla"} />
+                <Nav onBack={() => go(1)} onNext={() => go(3)} next={need.trim() ? t.next : t.skip} />
               </div>
             )}
 
             {step === 3 && (
               <form key="s3" onSubmit={submit} className={styles.form}>
                 <div className={styles.row} data-in>
-                  <Field id={id("ad")} name="ad" label="Ad" autoComplete="given-name" required />
-                  <Field id={id("soyad")} name="soyad" label="Soyad" autoComplete="family-name" required />
+                  <Field id={id("ad")} name="ad" label={t.firstName} autoComplete="given-name" required />
+                  <Field id={id("soyad")} name="soyad" label={t.lastName} autoComplete="family-name" required />
                 </div>
                 <div className={styles.row} data-in>
-                  <Field id={id("eposta")} name="eposta" label="E-posta" type="email" autoComplete="email" required />
-                  <Field id={id("telefon")} name="telefon" label="Telefon" optional type="tel" autoComplete="tel" />
+                  <Field id={id("eposta")} name="eposta" label={t.email} type="email" autoComplete="email" required />
+                  <Field id={id("telefon")} name="telefon" label={t.phone} optional type="tel" autoComplete="tel" />
                 </div>
-                <Nav onBack={() => go(2)} next="Mesaj gönder" submit />
+                <Nav onBack={() => go(2)} next={t.send} submit />
               </form>
             )}
           </>
@@ -255,10 +255,11 @@ export function ContactFlow({ idPrefix = "f", onChange }: { idPrefix?: string; o
 }
 
 function Nav({ onBack, onNext, next, submit }: { onBack: () => void; onNext?: () => void; next: string; submit?: boolean }) {
+  const back = useT().contact.back;
   return (
     <div className={styles.nav} data-in>
       <button type="button" className={styles.back} onClick={onBack}>
-        Geri
+        {back}
       </button>
       <button type={submit ? "submit" : "button"} className={styles.next} onClick={onNext}>
         {next}
@@ -276,10 +277,11 @@ function Field({
   optional,
   ...input
 }: { id: string; label: string; optional?: boolean } & React.InputHTMLAttributes<HTMLInputElement>) {
+  const opt = useT().contact.optional;
   return (
     <div className={styles.field}>
       <label htmlFor={id} className={styles.label}>
-        {label} {optional && <span className={styles.optional}>isteğe bağlı</span>}
+        {label} {optional && <span className={styles.optional}>{opt}</span>}
       </label>
       <input id={id} className={styles.input} {...input} />
     </div>

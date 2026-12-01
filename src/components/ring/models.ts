@@ -21,12 +21,14 @@ export const C = {
 };
 
 /** Toz boyalı metal */
-export const coat = (color: number = C.white, rough = 0.62) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.05 });
+export const coat = (color: number = C.white, rough = 0.62) =>
+  new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0.05 });
 /** Fırçalanmış alüminyum */
 export const alu = () => new THREE.MeshStandardMaterial({ color: C.alu, roughness: 0.32, metalness: 0.85 });
 /** Koyu grafit (kapak, ekran çerçevesi) */
 export const graphite = (rough = 0.45) => new THREE.MeshStandardMaterial({ color: C.graphite, roughness: rough, metalness: 0.3 });
-const glow = (color: number, intensity = 1.4) => new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity });
+const glow = (color: number, intensity = 1.4) =>
+  new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: intensity });
 
 export function box(w: number, h: number, d: number, mat: THREE.Material, r = 0.012) {
   const m = new THREE.Mesh(new RoundedBoxGeometry(w, h, d, 2, Math.min(r, w / 2, h / 2, d / 2)), mat);
@@ -62,12 +64,16 @@ function rack(): Model {
   body.position.y = 0.05 + 0.95;
   g.add(body);
   // Delikli ön kapı: koyu grafit, ince ızgara dokusu
-  const { tex } = screenTexture((c, w, h) => {
-    c.fillStyle = "#262c38";
-    c.fillRect(0, 0, w, h);
-    c.fillStyle = "rgba(255,255,255,0.06)";
-    for (let y = 4; y < h; y += 8) for (let x = 4; x < w; x += 8) c.fillRect(x, y, 3, 3);
-  }, 256, 512);
+  const { tex } = screenTexture(
+    (c, w, h) => {
+      c.fillStyle = "#262c38";
+      c.fillRect(0, 0, w, h);
+      c.fillStyle = "rgba(255,255,255,0.06)";
+      for (let y = 4; y < h; y += 8) for (let x = 4; x < w; x += 8) c.fillRect(x, y, 3, 3);
+    },
+    256,
+    512,
+  );
   const door = box(0.7, 1.78, 0.02, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.5, metalness: 0.3 }), 0.006);
   door.position.set(0, 1.0, 0.455);
   g.add(door);
@@ -202,7 +208,10 @@ function securityCamera(): Model {
   bezel.rotation.x = Math.PI / 2;
   bezel.position.set(0, 0.06, 0.635);
   cam.add(bezel);
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.07, 32), new THREE.MeshStandardMaterial({ color: 0x0f1320, roughness: 0.05, metalness: 0.6 }));
+  const lens = new THREE.Mesh(
+    new THREE.CircleGeometry(0.07, 32),
+    new THREE.MeshStandardMaterial({ color: 0x0f1320, roughness: 0.05, metalness: 0.6 }),
+  );
   lens.position.set(0, 0.06, 0.651);
   cam.add(lens);
   const led = new THREE.Mesh(new THREE.SphereGeometry(0.012, 10, 8), glow(C.amber, 1.5));
@@ -247,7 +256,10 @@ function thermalCamera(): Model {
   lensHousing.rotation.x = Math.PI / 2;
   lensHousing.position.set(-0.08, 0, 0.21);
   head.add(lensHousing);
-  const lens = new THREE.Mesh(new THREE.CircleGeometry(0.075, 32), new THREE.MeshStandardMaterial({ color: 0x14182a, roughness: 0.05, metalness: 0.7 }));
+  const lens = new THREE.Mesh(
+    new THREE.CircleGeometry(0.075, 32),
+    new THREE.MeshStandardMaterial({ color: 0x14182a, roughness: 0.05, metalness: 0.7 }),
+  );
   lens.position.set(-0.08, 0, 0.281);
   head.add(lens);
   // Arka ekran: ısı haritası
@@ -314,31 +326,35 @@ function gauge(): Model {
   bezel.position.z = 0.08;
   head.add(bezel);
   // Kadran: beyaz yüz, siyah çizgiler, amber kırmızı bölge
-  const { tex } = screenTexture((c, w) => {
-    const r = w / 2;
-    c.fillStyle = "#fbfcfd";
-    c.fillRect(0, 0, w, w);
-    c.translate(r, r);
-    c.strokeStyle = "#e3a008";
-    c.lineWidth = 14;
-    c.beginPath();
-    c.arc(0, 0, r * 0.74, Math.PI * 0.25 - Math.PI / 2 - 0.0, Math.PI * 0.75 - Math.PI / 2);
-    c.stroke();
-    c.strokeStyle = "#1d2231";
-    for (let i = 0; i <= 40; i++) {
-      const a = -0.75 * Math.PI + (i / 40) * 1.5 * Math.PI;
-      const major = i % 5 === 0;
-      c.lineWidth = major ? 5 : 2;
+  const { tex } = screenTexture(
+    (c, w) => {
+      const r = w / 2;
+      c.fillStyle = "#fbfcfd";
+      c.fillRect(0, 0, w, w);
+      c.translate(r, r);
+      c.strokeStyle = "#e3a008";
+      c.lineWidth = 14;
       c.beginPath();
-      c.moveTo(Math.sin(a) * r * (major ? 0.62 : 0.68), -Math.cos(a) * r * (major ? 0.62 : 0.68));
-      c.lineTo(Math.sin(a) * r * 0.8, -Math.cos(a) * r * 0.8);
+      c.arc(0, 0, r * 0.74, Math.PI * 0.25 - Math.PI / 2 - 0.0, Math.PI * 0.75 - Math.PI / 2);
       c.stroke();
-    }
-    c.fillStyle = "#1d2231";
-    c.font = "600 34px sans-serif";
-    c.textAlign = "center";
-    c.fillText("Pa", 0, r * 0.45);
-  }, 512, 512);
+      c.strokeStyle = "#1d2231";
+      for (let i = 0; i <= 40; i++) {
+        const a = -0.75 * Math.PI + (i / 40) * 1.5 * Math.PI;
+        const major = i % 5 === 0;
+        c.lineWidth = major ? 5 : 2;
+        c.beginPath();
+        c.moveTo(Math.sin(a) * r * (major ? 0.62 : 0.68), -Math.cos(a) * r * (major ? 0.62 : 0.68));
+        c.lineTo(Math.sin(a) * r * 0.8, -Math.cos(a) * r * 0.8);
+        c.stroke();
+      }
+      c.fillStyle = "#1d2231";
+      c.font = "600 34px sans-serif";
+      c.textAlign = "center";
+      c.fillText("Pa", 0, r * 0.45);
+    },
+    512,
+    512,
+  );
   const face = new THREE.Mesh(new THREE.CircleGeometry(0.39, 64), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 }));
   face.position.z = 0.081;
   head.add(face);
@@ -531,7 +547,10 @@ function flowMeter(): Model {
   g.add(neck);
   const { tex, cv } = screenTexture(() => {}, 256, 160);
   const ctx = cv.getContext("2d")!;
-  const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.24, 0.15), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+  const screen = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.24, 0.15),
+    new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }),
+  );
   screen.position.set(-0.15, 0.83, 0.111);
   g.add(screen);
   // Vana: Akya mavisi gövde ve el çarkı

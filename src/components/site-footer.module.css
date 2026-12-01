@@ -238,8 +238,9 @@
 }
 
 @media (max-width: 460px) {
+  /* Telefonda da iki sütun: tek sütunda alt bilgi dört ekran boyu uzuyordu */
   .cols {
-    grid-template-columns: 1fr;
+    column-gap: 20px;
   }
 
   .bottom {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { CapabilityPicker } from "@/components/capability-picker";
 import { PageClosing } from "@/components/page-closing";
 import { SiteFooter } from "@/components/site-footer";
@@ -11,15 +11,79 @@ import styles from "./page.module.css";
 import { JsonLd } from "@/components/json-ld";
 import { pageMeta } from "@/lib/site";
 import { breadcrumb, graph, webPage } from "@/lib/schema";
+import { getLocale } from "@/i18n/server";
+import type { Locale } from "@/i18n/config";
+import { overlay } from "@/i18n/overlay";
 
-const LEAD =
-  "Grup şirketlerimizle birlikte yürüttüğümüz Ar-Ge ve ürün geliştirme projeleri; hangi teknolojinin hangi sektörde işe yaradığı.";
+const rndUi = (locale: Locale) =>
+  ({
+    tr: {
+      projects: "Projeler",
+      title: "Ar-Ge portföyü",
+      lead: "Grup şirketlerimizle birlikte yürüttüğümüz Ar-Ge ve ürün geliştirme projeleri; hangi teknolojinin hangi sektörde işe yaradığı.",
+      question: "Hangi teknoloji, hangi sektörde?",
+      portfolio: "Ar-Ge ve ürün geliştirme projeleri",
+      parts: ["Ölçüm, analiz ve yapay zekâ", "Robotik, yazılım ve endüstriyel IoT"],
+      groups: [
+        "Yapay zekâ ve görüntüleme",
+        "Analiz cihazları",
+        "Gıda ve tarım",
+        "Robotik ve sensörler",
+        "Endüstriyel IoT ve SCADA",
+        "Yazılım, AR/VR ve güç",
+      ],
+      all: "Tüm projeler: 16 ülke, 20 proje",
+      close: "Ar-Ge fikrinizi birlikte geliştirelim",
+      closeText:
+        "Ölçüm, analiz, yapay zekâ ya da elektronik tasarım ihtiyacınızı paylaşın; uygulanabilir bir ürün planı birlikte çıkaralım.",
+    },
+    en: {
+      projects: "Projects",
+      title: "R&D portfolio",
+      lead: "Research, product development and applied engineering projects delivered with our group companies, showing where each technology creates value.",
+      question: "Which technology, in which sector?",
+      portfolio: "R&D and product development",
+      parts: ["Measurement, analysis and artificial intelligence", "Robotics, software and industrial IoT"],
+      groups: [
+        "Artificial intelligence and imaging",
+        "Analysis instruments",
+        "Food and agriculture",
+        "Robotics and sensors",
+        "Industrial IoT and SCADA",
+        "Software, AR/VR and power",
+      ],
+      all: "All projects: 20 projects in 16 countries",
+      close: "Let’s develop your R&D idea together",
+      closeText:
+        "Share your measurement, analysis, AI or electronic design requirement and let’s build a practical product plan.",
+    },
+    it: {
+      projects: "Progetti",
+      title: "Portafoglio R&S",
+      lead: "Progetti di ricerca, sviluppo prodotto e ingegneria applicata realizzati con le società del gruppo, per mostrare dove ogni tecnologia crea valore.",
+      question: "Quale tecnologia, in quale settore?",
+      portfolio: "Ricerca, sviluppo e prodotti",
+      parts: ["Misura, analisi e intelligenza artificiale", "Robotica, software e IoT industriale"],
+      groups: [
+        "Intelligenza artificiale e imaging",
+        "Strumenti di analisi",
+        "Alimentazione e agricoltura",
+        "Robotica e sensori",
+        "IoT industriale e SCADA",
+        "Software, AR/VR e potenza",
+      ],
+      all: "Tutti i progetti: 20 progetti in 16 paesi",
+      close: "Sviluppiamo insieme la vostra idea di R&S",
+      closeText:
+        "Condividete un’esigenza di misura, analisi, IA o progettazione elettronica e definiamo un piano di prodotto concreto.",
+    },
+  })[locale];
 
-export const metadata: Metadata = pageMeta({
-  title: "Ar-Ge portföyü | AKYA Group",
-  description: LEAD,
-  path: "/projeler/ar-ge-portfoyu",
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = rndUi(locale);
+  return pageMeta({ title: `${t.title} | AKYA Group`, description: t.lead, path: "/projeler/ar-ge-portfoyu", locale });
+}
 
 const count = rndPortfolio.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.items.length, 0), 0);
 
@@ -28,33 +92,36 @@ const count = rndPortfolio.reduce((n, s) => n + s.groups.reduce((m, g) => m + g.
  * (teknoloji seçilir, sektörler ve projeler görünür), sonra iki başlık altında
  * grup şirketlerinin Ar-Ge projeleri. Grup markalarının adları marka sayfasına gider.
  */
-export default function RndPage() {
+export default async function RndPage() {
+  const locale = await getLocale();
+  const t = rndUi(locale);
+  let groupIndex = 0;
   return (
     <>
       <SiteHeader />
       <main>
         <JsonLd
           data={graph(
-            webPage("/projeler/ar-ge-portfoyu", "Ar-Ge portföyü", LEAD, "CollectionPage"),
+            webPage("/projeler/ar-ge-portfoyu", t.title, t.lead, "CollectionPage"),
             breadcrumb([
-              ["Projeler", "/projeler"],
-              ["Ar-Ge portföyü", "/projeler/ar-ge-portfoyu"],
+              [t.projects, "/projeler"],
+              [t.title, "/projeler/ar-ge-portfoyu"],
             ]),
           )}
         />
         <section className={base.head} aria-labelledby="arge-baslik">
           <p className={base.crumbs}>
-            <Link href="/projeler">Projeler</Link> / Ar-Ge portföyü
+            <Link href="/projeler">{t.projects}</Link> / {t.title}
           </p>
           <h1 id="arge-baslik" className={base.title}>
-            Ar-Ge portföyü
+            {t.title}
           </h1>
-          <p className={base.lead}>{LEAD}</p>
+          <p className={base.lead}>{t.lead}</p>
         </section>
 
         <section className={fam.block} aria-labelledby="yetkinlik-baslik">
           <h2 id="yetkinlik-baslik" className={fam.blockTitle}>
-            Hangi teknoloji, hangi sektörde?
+            {t.question}
           </h2>
           <CapabilityPicker />
         </section>
@@ -62,46 +129,46 @@ export default function RndPage() {
         <section className={fam.block} aria-labelledby="portfoy-baslik">
           <div className={fam.blockHead}>
             <h2 id="portfoy-baslik" className={fam.blockTitle}>
-              Ar-Ge ve ürün geliştirme projeleri
+              {t.portfolio}
             </h2>
             <span className={fam.blockCount}>{count}</span>
           </div>
-          {rndPortfolio.map((s) => (
+          {overlay(locale, "rnd", rndPortfolio).map((s, partIndex) => (
             <div key={s.title} className={styles.part}>
-              <h3 className={styles.partTitle}>{s.title}</h3>
+              <h3 className={styles.partTitle}>{t.parts[partIndex]}</h3>
               <div className={styles.groups}>
-                {s.groups.map((g) => (
-                  <div key={g.name} id={rndGroupId(g.name)} className={styles.group}>
-                    <h4 className={styles.groupName}>{g.name}</h4>
-                    <ul className={styles.items}>
-                      {g.items.map((it) => (
-                        <li key={it.org + it.name}>
-                          <span className={styles.org}>
-                            {it.org.split(" · ").map((o, n) => (
-                              <span key={o}>
-                                {n > 0 && " · "}
-                                {rndBrandLink[o] ? <Link href={rndBrandLink[o]}>{o}</Link> : o}
-                              </span>
-                            ))}
-                          </span>
-                          {it.name}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
+                {s.groups.map((g) => {
+                  const translatedGroup = t.groups[groupIndex++];
+                  return (
+                    <div key={g.name} id={rndGroupId(g.name)} className={styles.group}>
+                      <h4 className={styles.groupName}>{translatedGroup}</h4>
+                      <ul className={styles.items}>
+                        {g.items.map((it) => (
+                          <li key={it.org + it.name}>
+                            <span className={styles.org}>
+                              {it.org.split(" · ").map((o, n) => (
+                                <span key={o}>
+                                  {n > 0 && " · "}
+                                  {rndBrandLink[o] ? <Link href={rndBrandLink[o]}>{o}</Link> : o}
+                                </span>
+                              ))}
+                            </span>
+                            {it.name}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           ))}
           <Link href="/projeler" className={base.allLink}>
-            Tüm projeler: 16 ülke, 20 proje
+            {t.all}
           </Link>
         </section>
 
-        <PageClosing
-          title="Ar-Ge fikrinizi birlikte geliştirelim"
-          text="Ölçüm, analiz, yapay zekâ ya da elektronik tasarım ihtiyacınızı paylaşın; uygulanabilir bir ürün planı birlikte çıkaralım."
-        />
+        <PageClosing title={t.close} text={t.closeText} />
       </main>
       <SiteFooter />
     </>

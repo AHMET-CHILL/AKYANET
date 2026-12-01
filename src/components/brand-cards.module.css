@@ -283,8 +283,8 @@
 
   .logoTile {
     justify-self: start;
-    width: 180px;
-    height: 100px;
+    width: min(100%, 260px);
+    height: 124px;
   }
 
   .rowSite {

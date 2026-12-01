@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useActiveInView } from "./use-active-in-view";
 import styles from "./section-nav.module.css";
 
 /**
@@ -9,6 +10,8 @@ import styles from "./section-nav.module.css";
  */
 export function SectionNav({ items, label }: { items: { id: string; label: string }[]; label: string }) {
   const [current, setCurrent] = useState(items[0]?.id);
+  const barRef = useRef<HTMLDivElement>(null);
+  useActiveInView(barRef, current);
 
   useEffect(() => {
     const els = items.map((i) => document.getElementById(i.id)).filter((e): e is HTMLElement => !!e);
@@ -25,7 +28,7 @@ export function SectionNav({ items, label }: { items: { id: string; label: strin
 
   return (
     <nav className={styles.bar} aria-label={label}>
-      <div className={styles.inner}>
+      <div className={styles.inner} ref={barRef}>
         {items.map((i) => (
           <a key={i.id} href={`#${i.id}`} className={styles.link} aria-current={current === i.id || undefined}>
             {i.label}

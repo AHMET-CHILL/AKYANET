@@ -20,9 +20,10 @@
   background: radial-gradient(90% 80% at 70% 40%, #ffffff 0%, #e9eef6 80%);
 }
 
+/* Sol pay sayfa çerçevesiyle hizalı; sağ pay sabit (görselin yanında), büyük ekranda yazı ezilmesin */
 .text {
   align-self: end;
-  padding: 0 var(--frame-x) clamp(28px, 7vh, 80px);
+  padding: 0 clamp(24px, 4vw, 64px) clamp(28px, 7vh, 80px) var(--frame-x);
   animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) 0.1s both;
 }
 

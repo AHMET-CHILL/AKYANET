@@ -139,6 +139,8 @@ export class TurntableFloor {
     count: number,
   ) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    // Gölgelendirici hata denetimi derlemede GPU'yu bekletir; gölgelendiriciler sabit
+    this.renderer.debug.checkShaderErrors = false;
     // Çizim bağlamı koparsa (sekme arka planda, sürücü sıfırlanması, çok sayıda
     // yeniden yükleme) tuval siyah kalmasın: gizlenir, bağlam dönünce geri gelir
     canvas.addEventListener("webglcontextlost", this.onLost);
@@ -213,15 +215,7 @@ export class TurntableFloor {
    * floorY: tabla yüzeyi (dünya y, px); ring: halka yarıçapları ve merkezi;
    * angle: halkanın açısı (tabla onunla döner); slots: piston yerleri.
    */
-  render(
-    floorY: number,
-    radiusX: number,
-    radiusZ: number,
-    centerZ: number,
-    angle: number,
-    slots: Slot[],
-    dial?: DialState,
-  ) {
+  render(floorY: number, radiusX: number, radiusZ: number, centerZ: number, angle: number, slots: Slot[], dial?: DialState) {
     const keep = dial ? dial.keep : 1;
     const tilt = dial ? dial.tilt : 0;
     // Tabla: dokudaki yol çizgisi kartların yoluna otursun

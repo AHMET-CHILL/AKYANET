@@ -1,4 +1,6 @@
-import Link from "next/link";
+"use client";
+
+import { Link, useLocale } from "@/i18n/client";
 import styles from "./sector-solutions.module.css";
 
 export type SectorSolution = { slug: string; name: string };
@@ -8,10 +10,16 @@ export type SectorSolution = { slug: string; name: string };
  * alanlar yazar (sunulmayanlar gösterilmez); her biri alan sayfasına gider.
  */
 export function SectorSolutions({ sector, items, title }: { sector: string; items: SectorSolution[]; title?: string }) {
+  const locale = useLocale();
+  const t = {
+    tr: { heading: `${sector} sektöründe sunduğumuz çözümler`, all: "Tüm çözüm alanlarını görün" },
+    en: { heading: `Solutions for ${sector}`, all: "View all solution areas" },
+    it: { heading: `Soluzioni per ${sector}`, all: "Vedi tutte le aree di soluzione" },
+  }[locale];
   return (
     <div className={styles.box}>
       <p className={styles.title}>
-        {title ?? `${sector} sektöründe sunduğumuz çözümler`} <span>({items.length})</span>
+        {title ?? t.heading} <span>({items.length})</span>
       </p>
       <ul className={styles.list}>
         {items.map((f) => (
@@ -21,7 +29,7 @@ export function SectorSolutions({ sector, items, title }: { sector: string; item
         ))}
       </ul>
       <Link href="/cozumler" className={styles.all}>
-        Tüm çözüm alanlarını görün
+        {t.all}
       </Link>
     </div>
   );

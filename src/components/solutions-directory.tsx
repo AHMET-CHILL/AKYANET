@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
+import { pageUi } from "@/i18n/ui";
 import { useEffect, useRef, useState } from "react";
 import type { SubGroup } from "@/lib/solution-menu";
 import { fold } from "@/lib/text";
 import styles from "./solutions-directory.module.css";
+import { useActiveInView } from "./use-active-in-view";
 
 export type DirectoryFamily = {
   slug: string;
@@ -65,10 +67,14 @@ export function SolutionsDirectory({
   lead: string;
   total: number;
 }) {
+  const locale = useLocale();
+  const t = pageUi[locale].solutionsDirectory;
   const [q, setQ] = useState("");
   const [current, setCurrent] = useState(groups[0].id);
   const [opened, setOpened] = useState<Record<string, boolean>>({});
   const listRef = useRef<HTMLDivElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
+  useActiveInView(barRef, current);
   const query = q.trim();
   const fq = fold(query);
   const hit = (s?: string) => !!s && fold(s).includes(fq);
@@ -122,27 +128,30 @@ export function SolutionsDirectory({
               <circle cx="9" cy="9" r="5.5" />
               <path d="m13.2 13.2 3.6 3.6" />
             </svg>
-            <span className={styles.srOnly}>Çözümlerde ara</span>
+            <span className={styles.srOnly}>{t.searchLabel}</span>
             <input
               type="search"
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Ne arıyorsunuz? Örneğin UPS"
+              placeholder={t.placeholder}
               className={styles.input}
             />
           </label>
           <p className={styles.count} role="status">
             {query
               ? hitCount
-                ? `${hitCount} sonuç`
-                : "Sonuç yok"
-              : `${groups.reduce((n, g) => n + g.families.length, 0)} alan, ${total} çözüm`}
+                ? t.results(hitCount)
+                : t.noResults
+              : t.totals(
+                  groups.reduce((n, g) => n + g.families.length, 0),
+                  total,
+                )}
           </p>
         </div>
       </section>
 
-      <nav className={styles.bar} aria-label="Çözüm grupları">
-        <div className={styles.barInner}>
+      <nav className={styles.bar} aria-label={t.groups}>
+        <div className={styles.barInner} ref={barRef}>
           {groups.map((g, i) => (
             <a
               key={g.id}
@@ -191,9 +200,9 @@ export function SolutionsDirectory({
                       </p>
                       <p className={styles.meta}>
                         <Link href={`/cozumler/${f.slug}`} className={styles.go}>
-                          {f.name} sayfasına gidin
+                          {pageUi[locale].sectorExplorer.go(f.name)}
                         </Link>
-                        <span>{f.count} çözüm</span>
+                        <span>{t.show(f.count)}</span>
                       </p>
                       <button
                         type="button"
@@ -202,7 +211,7 @@ export function SolutionsDirectory({
                         aria-controls={`${f.slug}-alt`}
                         onClick={() => setOpened((o) => ({ ...o, [f.slug]: !o[f.slug] }))}
                       >
-                        {open ? "Çözümleri gizleyin" : `${f.count} çözümü gösterin`}
+                        {open ? t.hide : t.show(f.count)}
                       </button>
                     </div>
                     <div
@@ -241,7 +250,7 @@ export function SolutionsDirectory({
 
         {query && view.length === 0 && (
           <p className={styles.empty}>
-            “{query}” için çözüm bulamadık. <Link href="/iletisim">İhtiyacınızı bize yazın</Link>, birlikte değerlendirelim.
+            {t.empty(query)} <Link href="/iletisim">{t.write}</Link>, {t.together}
           </p>
         )}
       </div>

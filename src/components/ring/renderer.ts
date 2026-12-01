@@ -30,6 +30,9 @@ export class CardModels {
     this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.VSMShadowMap;
+    // Gölgelendirici hata denetimi her derlemede GPU'yu bekletir (getProgramInfoLog):
+    // ana sayfanın açılışında hero'yu takılttıran buydu. Gölgelendiriciler sabit, denetim kapalı.
+    this.renderer.debug.checkShaderErrors = false;
 
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
@@ -139,12 +142,21 @@ export class CardModels {
   }
 
   /**
-   * Önceden ısıtma: modeli küçük bir alanda bir kez çizer. Gölge ve malzeme
-   * gölgelendiricileri ilk çizimde derlenir; bu, kaydırma sırasında değil
-   * sayfa boştayken olsun diye çağrılır.
+   * Önceden ısıtma: modelin gölgelendiricileri önce tarayıcının arka planında
+   * derlenir (compileAsync, destekleyen tarayıcıda ana iş parçacığını
+   * bekletmez), sonra model küçük bir alanda bir kez çizilir (gölge haritası).
+   * Kaydırma sırasında değil, sayfa boştayken çağrılır.
    */
-  warm(slug: string) {
+  async warm(slug: string) {
+    const e = this.entries.get(slug);
+    if (!e) return;
     this.ensure(96, 128);
+    for (const x of this.entries.values()) x.model.group.visible = x === e;
+    try {
+      await this.renderer.compileAsync(this.scene, this.camera);
+    } catch {
+      // Eski tarayıcı: derleme ilk çizimde olur
+    }
     this.render(slug, 96, 128, 0, false, false);
   }
 

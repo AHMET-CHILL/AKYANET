@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { notFound } from "next/navigation";
 import { InsightCards } from "@/components/insight-cards";
 import { PageClosing } from "@/components/page-closing";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { insightBySlug, insights, insightsPage } from "@/lib/insights";
-import { familyBySlug } from "@/lib/solutions";
 import fam from "../../cozumler/[slug]/page.module.css";
 import brand from "../../markalar/[slug]/page.module.css";
 import styles from "./page.module.css";
@@ -15,6 +14,10 @@ import { JsonLd } from "@/components/json-ld";
 import { pageMeta } from "@/lib/site";
 import { article, breadcrumb, graph, webPage } from "@/lib/schema";
 import { isoDate } from "@/lib/site-index";
+import { getLocale } from "@/i18n/server";
+import { insightBySlugIn } from "@/i18n/insights";
+import { familiesIn } from "@/i18n/data";
+import type { Locale } from "@/i18n/config";
 
 type Params = Promise<{ slug: string }>;
 
@@ -23,20 +26,35 @@ export function generateStaticParams() {
 }
 
 async function load(params: Params) {
-  const a = insightBySlug((await params).slug);
-  if (!a) notFound();
-  return a;
+  const { slug } = await params;
+  const locale = await getLocale();
+  const a = insightBySlugIn(slug, locale);
+  const raw = insightBySlug(slug);
+  if (!a || !raw) notFound();
+  return { a, raw, locale };
 }
 
+const detailUi = (locale: Locale) => ({
+  tr: { page: "Teknik İçgörüler", note: "Teknik not", relatedArea: "İlgili çözüm alanı", similar: "Benzer teknik içgörüler", gallery: "Teknik içerik" },
+  en: { page: "Technical insights", note: "Technical note", relatedArea: "Related solution area", similar: "Related technical insights", gallery: "Technical content" },
+  it: { page: "Approfondimenti tecnici", note: "Nota tecnica", relatedArea: "Area di soluzione correlata", similar: "Approfondimenti tecnici correlati", gallery: "Contenuto tecnico" },
+}[locale]);
+
+const closingIn = (locale: Locale) => locale === "tr" ? insightsPage : locale === "en"
+  ? { closingTitle: "Let’s assess your facility’s requirements", closingText: "Let’s create a measurable, practical and sustainable engineering approach for your critical infrastructure." }
+  : { closingTitle: "Valutiamo le esigenze del vostro impianto", closingText: "Creiamo un approccio ingegneristico misurabile, concreto e sostenibile per la vostra infrastruttura critica." };
+
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const a = await load(params);
+  const { a, raw, locale } = await load(params);
+  const t = detailUi(locale);
   return pageMeta({
-    title: `${a.title} | Teknik İçgörüler | AKYA Group`,
+    title: `${a.title} | ${t.page} | AKYA Group`,
     description: a.lead,
     path: `/teknik-icgoruler/${a.slug}`,
     image: a.cover,
     type: "article",
-    published: isoDate(a.date),
+    published: isoDate(raw.date),
+    locale,
   });
 }
 
@@ -47,9 +65,11 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
  * kapanış.
  */
 export default async function InsightPage({ params }: { params: Params }) {
-  const a = await load(params);
-  const family = a.family ? familyBySlug(a.family) : undefined;
-  const related = a.related.map((s) => insightBySlug(s)).filter((x) => !!x);
+  const { a, raw, locale } = await load(params);
+  const t = detailUi(locale);
+  const closing = closingIn(locale);
+  const family = a.family ? familiesIn(locale).find((item) => item.slug === a.family) : undefined;
+  const related = a.related.map((s) => insightBySlugIn(s, locale)).filter((x) => !!x);
 
   return (
     <>
@@ -62,11 +82,11 @@ export default async function InsightPage({ params }: { params: Params }) {
               headline: a.title,
               description: a.lead,
               image: a.cover,
-              date: isoDate(a.date),
+              date: isoDate(raw.date),
               section: a.tag,
             }),
             breadcrumb([
-              ["Teknik İçgörüler", "/teknik-icgoruler"],
+              [t.page, "/teknik-icgoruler"],
               [a.title, `/teknik-icgoruler/${a.slug}`],
             ]),
           )}
@@ -77,7 +97,7 @@ export default async function InsightPage({ params }: { params: Params }) {
             <span className={brand.shade} />
             <div className={brand.content}>
               <p className={styles.crumbs}>
-                <Link href="/teknik-icgoruler">{insightsPage.title}</Link> / {a.tag} · {a.date}
+                <Link href="/teknik-icgoruler">{t.page}</Link> / {a.tag} · {a.date}
               </p>
               <h1 className={`${brand.name} ${styles.h1}`}>{a.title}</h1>
               <p className={brand.summary}>{a.lead}</p>
@@ -103,15 +123,15 @@ export default async function InsightPage({ params }: { params: Params }) {
           ))}
 
           {a.note && (
-            <aside className={styles.note} aria-label="Teknik not">
-              <p className={styles.noteLabel}>Teknik not</p>
+            <aside className={styles.note} aria-label={t.note}>
+              <p className={styles.noteLabel}>{t.note}</p>
               <p>{a.note}</p>
             </aside>
           )}
 
           {family && (
             <p className={styles.family}>
-              İlgili çözüm alanı: <Link href={`/cozumler/${family.slug}`}>{family.name}</Link>
+              {t.relatedArea}: <Link href={`/cozumler/${family.slug}`}>{family.name}</Link>
             </p>
           )}
         </article>
@@ -119,13 +139,13 @@ export default async function InsightPage({ params }: { params: Params }) {
         {related.length > 0 && (
           <section className={fam.block} aria-labelledby="benzer-baslik">
             <h2 id="benzer-baslik" className={fam.blockTitle}>
-              Benzer teknik içgörüler
+              {t.similar}
             </h2>
             <InsightCards items={related} compact />
           </section>
         )}
 
-        <PageClosing title={insightsPage.closingTitle} text={insightsPage.closingText} />
+        <PageClosing title={closing.closingTitle} text={closing.closingText} />
       </main>
       <SiteFooter />
     </>

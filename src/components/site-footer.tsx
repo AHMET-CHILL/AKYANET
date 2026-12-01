@@ -1,9 +1,8 @@
 import Image from "next/image";
-import Link from "next/link";
-import { brands } from "@/lib/brands";
-import { footer } from "@/lib/contact";
-import { sectors } from "@/lib/sectors";
-import { solutionFamilies } from "@/lib/solutions";
+import { Link } from "@/i18n/client";
+import { brandsIn, familiesIn, sectorsIn } from "@/i18n/data";
+import { dict } from "@/i18n/dict";
+import { getLocale } from "@/i18n/server";
 import { AkyaLogo } from "./akya-logo";
 import { SocialLinks } from "./social-links";
 import styles from "./site-footer.module.css";
@@ -19,23 +18,37 @@ import styles from "./site-footer.module.css";
  * İletişim bilgileri hemen üstteki "Projeniz mi var?" bölümünde olduğu için
  * burada tekrarlanmaz.
  */
-export function SiteFooter() {
+export async function SiteFooter() {
+  const locale = await getLocale();
+  const { nav, footer: t } = dict[locale];
   const cols = [
     {
-      title: "Çözümler",
+      title: nav.solutions,
       items: [
-        ...solutionFamilies.map((f) => ({ name: f.name, href: `/cozumler/${f.slug}` })),
-        { name: "Tüm çözüm alanları", href: "/cozumler" },
+        ...familiesIn(locale).map((f) => ({ name: f.name, href: `/cozumler/${f.slug}` })),
+        { name: nav.allSolutionsShort, href: "/cozumler" },
       ],
     },
     {
-      title: "Sektörler",
+      title: nav.sectors,
       items: [
-        ...sectors.map((s) => ({ name: s.name, href: `/sektorler/${s.slug}` })),
-        { name: "Tüm sektörler", href: "/sektorler" },
+        ...sectorsIn(locale).map((s) => ({ name: s.name, href: `/sektorler/${s.slug}` })),
+        { name: nav.allSectors, href: "/sektorler" },
       ],
     },
-    { title: "Kurumsal", items: footer.company.map((c) => ({ name: c.name, href: c.href })) },
+    {
+      title: t.corporate,
+      items: [
+        { name: nav.about, href: "/hakkimizda" },
+        { name: nav.projects, href: "/projeler" },
+        { name: nav.references, href: "/referanslar" },
+        { name: t.insights, href: "/teknik-icgoruler" },
+        { name: t.careers, href: "/iletisim/genel-basvuru" },
+        { name: t.businessDevelopment, href: "/iletisim/is-gelistirme-ekibi" },
+        { name: nav.contact, href: "/iletisim" },
+        { name: t.emailDisclaimer, href: "/hakkimizda/e-posta-disclaimer" },
+      ],
+    },
   ];
 
   return (
@@ -43,14 +56,14 @@ export function SiteFooter() {
       <div className={styles.inner}>
         <div className={styles.main}>
           <div className={styles.brandBlock}>
-            <Link href="/" aria-label="AKYA Group ana sayfa" className={styles.logo}>
+            <Link href="/" aria-label={nav.home} className={styles.logo}>
               <AkyaLogo />
             </Link>
-            <p className={styles.tagline}>{footer.tagline}</p>
+            <p className={styles.tagline}>{t.tagline}</p>
             <SocialLinks mail />
           </div>
 
-          <nav className={styles.cols} aria-label="Site haritası">
+          <nav className={styles.cols} aria-label={t.sitemap}>
             {cols.map((c) => (
               <div key={c.title}>
                 <h2 className={styles.colTitle}>{c.title}</h2>
@@ -70,10 +83,10 @@ export function SiteFooter() {
 
         <section className={styles.group} aria-labelledby="grup-baslik">
           <h2 id="grup-baslik" className={styles.colTitle}>
-            <Link href="/markalar">Grup şirketlerimiz</Link>
+            <Link href="/markalar">{t.group}</Link>
           </h2>
           <ul className={styles.brands}>
-            {brands.map((b) => (
+            {brandsIn(locale).map((b) => (
               <li key={b.slug}>
                 <a href={b.site} target="_blank" rel="noopener noreferrer" className={styles.brand}>
                   <span className={styles.thumb}>
@@ -86,7 +99,7 @@ export function SiteFooter() {
                   <svg className={styles.external} viewBox="0 0 20 20" aria-hidden="true">
                     <path d="M8 4H4.5v11.5H16V12M11 4h5v5M16 4l-7 7" />
                   </svg>
-                  <span className={styles.srOnly}>(yeni sekmede açılır)</span>
+                  <span className={styles.srOnly}>{t.newTab}</span>
                 </a>
               </li>
             ))}
@@ -94,9 +107,9 @@ export function SiteFooter() {
         </section>
 
         <div className={styles.bottom}>
-          <p className={styles.copy}>{footer.copyright}</p>
+          <p className={styles.copy}>© 2026 AKYA DİJİTAL DÖNÜŞÜM A.Ş. {t.rights}</p>
           <a href="#" className={styles.toTop}>
-            Başa dön
+            {t.toTop}
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M10 16V4M5.5 8.5 10 4l4.5 4.5" />
             </svg>

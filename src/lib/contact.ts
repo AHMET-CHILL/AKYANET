@@ -17,6 +17,25 @@ export const contact = {
 } as const;
 
 /**
+ * Kariyer ve iş geliştirme iletişimleri. Kişi bazlı doğrulanmış adresler
+ * geldikçe bu listeye eklenir; sayfa ve kartlar kendiliğinden çoğalır.
+ */
+/**
+ * Satış ve iş geliştirme ekibi: sıra ve unvanlar şirketin verdiği gibi
+ * (CEO, direktörler). E-postalar sitede küçük harfle gösterilir.
+ */
+export type TeamRole = "ceo" | "director" | "businessDevelopment";
+
+export const peopleContact = {
+  applications: "info@akya.net",
+  businessDevelopment: [
+    { name: "Tugay Osmanoğlu", role: "ceo", email: "Tugay.osmanoglu@akya.tr" },
+    { name: "Şenol Kara", role: "director", email: "Senol.kara@akya.tr" },
+    { name: "Bülent Adil", role: "director", email: "Bulent.adil@akya.tr" },
+  ] as { name: string; role: TeamRole; email: string }[],
+} as const;
+
+/**
  * Sosyal hesaplar. LinkedIn yayındaki akya.net'te; GitHub AKYA'nın AyMON
  * duyurusundaki hesap. Instagram adresi doğrulanınca buraya eklenecek.
  */

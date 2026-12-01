@@ -41,6 +41,18 @@ export function sitePages(): SitePage[] {
     },
     { path: "/iletisim", title: "İletişim", description: contact.lead, section: "Kurumsal" },
     {
+      path: "/iletisim/genel-basvuru",
+      title: "Genel iş başvurusu",
+      description: "AKYA Group genel iş başvurusu ve özgeçmiş gönderimi.",
+      section: "Kurumsal",
+    },
+    {
+      path: "/iletisim/is-gelistirme-ekibi",
+      title: "İş geliştirme ekibi",
+      description: "Satış ve iş geliştirme ekibi iletişim bilgileri.",
+      section: "Kurumsal",
+    },
+    {
       path: "/hakkimizda/e-posta-disclaimer",
       title: emailDisclaimer.title,
       description: emailDisclaimer.lead,

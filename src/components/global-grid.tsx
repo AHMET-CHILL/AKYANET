@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
 import { useState } from "react";
 import { ANKARA, type GlobalItem, globalCountries } from "@/lib/global";
 import { worldPaths } from "@/lib/world-map";
@@ -10,8 +10,8 @@ import styles from "./global-grid.module.css";
 const VB = { x: 40, y: 80, w: 925, h: 290 };
 const ACTIVE = new Set(globalCountries.map((c) => c.iso));
 
-const where = (it: GlobalItem) =>
-  [it.place, it.countries.map((c) => c.name).join(", "), it.alsoTurkey ? "Türkiye" : null].filter(Boolean).join(", ");
+const where = (it: GlobalItem, turkey: string) =>
+  [it.place, it.countries.map((c) => c.name).join(", "), it.alsoTurkey ? turkey : null].filter(Boolean).join(", ");
 
 const arc = (x: number, y: number) => {
   const lift = Math.hypot(x - ANKARA.x, y - ANKARA.y) * 0.3;
@@ -26,6 +26,8 @@ const arc = (x: number, y: number) => {
  * Sayfası olmayan işler en altta sade satırlarda.
  */
 export function GlobalGrid({ projects, works }: { projects: GlobalItem[]; works: GlobalItem[] }) {
+  const locale = useLocale();
+  const t = locale === "tr" ? { turkey: "Türkiye", map: "Yurt dışı projeler haritası", other: "Diğer işler" } : locale === "en" ? { turkey: "Türkiye", map: "International projects map", other: "Other work" } : { turkey: "Turchia", map: "Mappa dei progetti internazionali", other: "Altri lavori" };
   const [hot, setHot] = useState<string | null>(null);
   const cur = projects.find((p) => p.key === hot);
   const lit = new Set(cur?.countries.map((c) => c.iso));
@@ -53,7 +55,7 @@ export function GlobalGrid({ projects, works }: { projects: GlobalItem[]; works:
           viewBox={`${VB.x} ${VB.y} ${VB.w} ${VB.h}`}
           className={styles.map}
           role="group"
-          aria-label="Yurt dışı projeler haritası"
+          aria-label={t.map}
         >
           {worldPaths.map((w) => (
             <path
@@ -89,7 +91,7 @@ export function GlobalGrid({ projects, works }: { projects: GlobalItem[]; works:
               <span className={styles.text}>
                 <span className={styles.title}>{p.title}</span>
                 <span className={styles.meta}>
-                  {p.client}, {where(p)}
+                  {p.client}, {where(p, t.turkey)}
                 </span>
               </span>
             </Link>
@@ -99,13 +101,13 @@ export function GlobalGrid({ projects, works }: { projects: GlobalItem[]; works:
 
       {works.length > 0 && (
         <>
-          <h3 className={styles.worksTitle}>Diğer işler</h3>
+          <h3 className={styles.worksTitle}>{t.other}</h3>
           <ul className={styles.works}>
             {works.map((w) => (
               <li key={w.key}>
                 <span className={styles.workTitle}>{w.title}</span>
                 <span className={styles.client}>{w.client}</span>
-                <span className={styles.where}>{where(w)}</span>
+                <span className={styles.where}>{where(w, t.turkey)}</span>
               </li>
             ))}
           </ul>

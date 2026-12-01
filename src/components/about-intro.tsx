@@ -1,10 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import { Link, useLocale, useT } from "@/i18n/client";
+import { familiesIn } from "@/i18n/data";
+import { homeTx } from "@/i18n/home";
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { about, pillars, stats, type Pillar } from "@/lib/about";
-import { familyBySlug } from "@/lib/solutions";
 import { BUTTERFLY_VIEW, wingBox, wingClip, wings } from "@/lib/butterfly";
 import styles from "./about-intro.module.css";
 
@@ -35,6 +36,17 @@ function subscribe(cb: () => void) {
  * Dar ekranda sabitleme yok: kartlar ekrana girdikçe sırayla gelir.
  */
 export function AboutIntro() {
+  const locale = useLocale();
+  const nav = useT().nav;
+  const translated = locale === "tr" ? null : homeTx[locale];
+  const aboutCopy = translated?.about ?? about;
+  const shownPillars = pillars.map((pillar, i) => ({
+    ...pillar,
+    name: translated?.pillars[i]?.name ?? pillar.name,
+    text: translated?.pillars[i]?.text ?? pillar.text,
+  }));
+  const shownStats = stats.map((stat, i) => ({ ...stat, label: translated?.stats[i] ?? stat.label }));
+  const families = familiesIn(locale);
   const desktop = useSyncExternalStore(subscribe, () => window.matchMedia(DESKTOP).matches, () => false);
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
@@ -187,17 +199,17 @@ export function AboutIntro() {
       <div className={styles.pin}>
         <div className={styles.side}>
           <h2 id="hakkimizda-baslik" className={styles.title}>
-            {about.title}
+            {aboutCopy.title}
           </h2>
-          <p className={styles.lead}>{about.lead}</p>
+          <p className={styles.lead}>{aboutCopy.lead}</p>
           <Link href="/hakkimizda" className={styles.more}>
-            Hakkımızda
+            {nav.about}
             <svg viewBox="0 0 20 20" aria-hidden="true">
               <path d="M4 10h11M11 5.5 15.5 10 11 14.5" />
             </svg>
           </Link>
           <dl className={styles.stats} ref={statsRef}>
-            {stats.map((s) => (
+            {shownStats.map((s) => (
               <div key={s.label} className={styles.stat}>
                 <dt className={styles.statLabel}>{s.label}</dt>
                 <dd className={styles.statValue}>
@@ -212,10 +224,11 @@ export function AboutIntro() {
 
         <div className={styles.stage} ref={stageRef}>
           <ul className={styles.cards}>
-            {pillars.map((p, i) => (
+            {shownPillars.map((p, i) => (
               <li key={p.name}>
                 <PillarCard
                   pillar={p}
+                  families={families}
                   index={i}
                   ref={(el) => {
                     cardRefs.current[i] = el;
@@ -255,7 +268,17 @@ export function AboutIntro() {
  * yetkinliğe giren çözüm alanlarının bağlantıları vardır.
  * --reveal: kartın kesik köşesinden açılma oranı (150% tam açık).
  */
-export function PillarCard({ pillar, index, ref }: { pillar: Pillar; index: number; ref?: React.Ref<HTMLDivElement> }) {
+export function PillarCard({
+  pillar,
+  families,
+  index,
+  ref,
+}: {
+  pillar: Pillar;
+  families: ReturnType<typeof familiesIn>;
+  index: number;
+  ref?: React.Ref<HTMLDivElement>;
+}) {
   const w = wings[index];
   return (
     <div className={styles.card} data-corner={index} ref={ref} style={{ "--accent": w.accent, "--at": CORNERS[index] } as React.CSSProperties}>
@@ -267,7 +290,7 @@ export function PillarCard({ pillar, index, ref }: { pillar: Pillar; index: numb
           <span className={styles.text}>{pillar.text}</span>
           <span className={styles.links}>
             {pillar.solutions.map((slug) => {
-              const f = familyBySlug(slug);
+              const f = families.find((family) => family.slug === slug);
               return f ? (
                 <Link key={slug} href={`/cozumler/${slug}`} className={styles.go}>
                   {f.name}

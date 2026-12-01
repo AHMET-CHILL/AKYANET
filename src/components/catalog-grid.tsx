@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
+import { pageUi } from "@/i18n/ui";
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import type { CatalogProject, CatalogSector } from "@/lib/catalog";
@@ -10,6 +11,8 @@ import styles from "./catalog-grid.module.css";
  * Katalog projeleri: sektör süzgeci ve proje kartları (köşesi kesik açık kutu).
  */
 export function CatalogGrid({ projects, sectors }: { projects: CatalogProject[]; sectors: CatalogSector[] }) {
+  const locale = useLocale();
+  const t = pageUi[locale].catalog;
   // Menüden gelinirse (?sektor=...) o sektör seçili açılır; seçim yapılınca o geçerli olur
   const q = useSearchParams().get("sektor");
   const fromUrl = q && sectors.some((s) => s.slug === q) ? q : null;
@@ -20,9 +23,9 @@ export function CatalogGrid({ projects, sectors }: { projects: CatalogProject[];
 
   return (
     <>
-      <div className={styles.filters} role="group" aria-label="Sektöre göre süzün">
+      <div className={styles.filters} role="group" aria-label={t.filter}>
         <button type="button" className={styles.chip} aria-pressed={sector === null} onClick={() => setSector(null)}>
-          Tümü <span>{projects.length}</span>
+          {t.all} <span>{projects.length}</span>
         </button>
         {sectors.map((s) => {
           const n = projects.filter((p) => p.sector === s.slug).length;

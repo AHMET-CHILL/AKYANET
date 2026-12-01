@@ -16,11 +16,19 @@
 /* Logo ve buton sayfa içeriğiyle aynı ortalanmış çerçevede (--page-x) */
 .bar {
   height: 68px;
-  padding: 0 var(--page-x);
+  padding: 0 max(var(--page-x), 66px) 0 var(--page-x);
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 24px;
+}
+
+/* Dil seçici içerik çerçevesine değil, ekranın gerçek sağ kenarına yaslanır. */
+.languageEdge {
+  position: absolute;
+  top: 14px;
+  right: 12px;
+  z-index: 61;
 }
 
 .brand {
@@ -124,7 +132,13 @@
   bottom: 0;
   width: var(--cut);
   height: var(--cut);
-  background: linear-gradient(to bottom right, transparent calc(50% - 2px), var(--akya) calc(50% - 2px), var(--akya) 50%, transparent 50%);
+  background: linear-gradient(
+    to bottom right,
+    transparent calc(50% - 2px),
+    var(--akya) calc(50% - 2px),
+    var(--akya) 50%,
+    transparent 50%
+  );
 }
 
 .pane {
@@ -440,6 +454,16 @@
   display: none;
 }
 
+/*
+ * Bulanıklık (backdrop-filter) başlığı, içindeki position:fixed öğelerin konum
+ * referansı yapar: açık menü paneli 68 px'lik çubuğun içine hapsoluyordu.
+ * Panel açıkken bulanıklık kapanır (zemin zaten opak beyaz).
+ */
+.header[data-sheet] {
+  background: var(--paper);
+  backdrop-filter: none;
+}
+
 .sheetInner {
   display: grid;
   padding: 8px var(--gutter) 32px;
@@ -525,6 +549,11 @@
   border-bottom: 1px solid var(--line);
 }
 
+/* Mobil menüde dil seçimi: Projenizi konuşalım düğmesinin üstünde */
+.sheetLang {
+  margin-top: 22px;
+}
+
 .sheetCta {
   height: 50px;
   margin-top: 24px;
@@ -550,9 +579,15 @@
   }
 }
 
-@media (max-width: 960px) {
+/* 1100 px altında menü sığmıyor (1024'te logonun üstüne biniyordu): burger menüye geçilir */
+@media (max-width: 1100px) {
   .bar {
     grid-template-columns: 1fr auto;
+    padding-right: var(--page-x);
+  }
+
+  .languageEdge {
+    display: none;
   }
 
   .nav,

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
+import { homeTx } from "@/i18n/home";
 import { useEffect, useRef, useState } from "react";
 import { wings } from "@/lib/butterfly";
 import { faqTopics, faqs } from "@/lib/faq";
@@ -29,11 +30,53 @@ function Hl({ text, q }: { text: string; q: string }) {
  * bağlı değil.
  */
 export function FaqSection() {
+  const locale = useLocale();
+  const translated = locale === "tr" ? null : homeTx[locale];
+  const topics = translated?.faqTopics ?? faqTopics;
+  const questions = translated
+    ? translated.faqs.map((faq, i) => ({
+        ...faq,
+        topic: translated.faqTopics[faqTopics.indexOf(faqs[i].topic as (typeof faqTopics)[number])],
+      }))
+    : faqs;
+  const ui =
+    locale === "en"
+      ? {
+          title: "Frequently asked questions",
+          lead: "If your question is not answered here,",
+          write: "write to us directly",
+          search: "Search questions",
+          placeholder: "Type your question, for example DCIM",
+          none: "No matching questions in this topic.",
+          noQuestion: (query: string) => `We couldn't find a question for “${query}”.`,
+          send: "Send us your question",
+        }
+      : locale === "it"
+        ? {
+            title: "Domande frequenti",
+            lead: "Se qui non trovate la risposta,",
+            write: "scriveteci direttamente",
+            search: "Cerca nelle domande",
+            placeholder: "Scrivete la vostra domanda, ad esempio DCIM",
+            none: "Nessuna domanda corrispondente in questo argomento.",
+            noQuestion: (query: string) => `Non abbiamo trovato una domanda per “${query}”.`,
+            send: "Inviateci la vostra domanda",
+          }
+        : {
+            title: "Sık sorulan sorular",
+            lead: "Sorunuzun cevabı burada yoksa",
+            write: "bize doğrudan yazın",
+            search: "Sorularda ara",
+            placeholder: "Sorunuzu yazın, örneğin DCIM",
+            none: "Bu konuda eşleşen soru yok.",
+            noQuestion: (query: string) => `“${query}” için soru bulamadık.`,
+            send: "Sorunuzu bize iletin",
+          };
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<number | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const query = q.trim();
-  const hits = faqs.map((f, i) => ({ ...f, i })).filter((f) => !query || fold(f.q + " " + f.a).includes(fold(query)));
+  const hits = questions.map((f, i) => ({ ...f, i })).filter((f) => !query || fold(f.q + " " + f.a).includes(fold(query)));
 
   useEffect(() => {
     const grid = gridRef.current;
@@ -47,10 +90,17 @@ export function FaqSection() {
         import("animejs").then(({ animate, stagger }) => {
           if (!live) return;
           delete grid.dataset.armed;
-          animate(grid.querySelectorAll("[data-panel]"), { opacity: [0, 1], translateY: [28, 0], duration: 700, delay: stagger(90), ease: "outCubic" });
+          animate(grid.querySelectorAll("[data-panel]"), {
+            opacity: [0, 1],
+            translateY: [28, 0],
+            duration: 700,
+            delay: stagger(90),
+            ease: "outCubic",
+          });
         });
       },
-      { threshold: 0.2 },
+      // Telefonda paneller alt alta ve uzun: oran yerine ekrana girer girmez
+      { rootMargin: "0px 0px -15% 0px" },
     );
     io.observe(grid);
     return () => {
@@ -64,12 +114,12 @@ export function FaqSection() {
       <header className={styles.head}>
         <div>
           <h2 id="sss-baslik" className={styles.title}>
-            Sık sorulan sorular
+            {ui.title}
           </h2>
           <p className={styles.lead}>
-            Sorunuzun cevabı burada yoksa{" "}
+            {ui.lead}{" "}
             <Link href="/iletisim" className={styles.ask}>
-              bize doğrudan yazın
+              {ui.write}
             </Link>
             .
           </p>
@@ -79,7 +129,7 @@ export function FaqSection() {
             <circle cx="9" cy="9" r="5.5" />
             <path d="m13.2 13.2 3.6 3.6" />
           </svg>
-          <span className={styles.srOnly}>Sorularda ara</span>
+          <span className={styles.srOnly}>{ui.search}</span>
           <input
             type="search"
             value={q}
@@ -87,14 +137,14 @@ export function FaqSection() {
               setQ(e.target.value);
               setOpen(null);
             }}
-            placeholder="Sorunuzu yazın, örneğin DCIM"
+            placeholder={ui.placeholder}
             className={styles.input}
           />
         </label>
       </header>
 
       <div className={styles.grid} ref={gridRef}>
-        {faqTopics.map((t, ti) => {
+        {topics.map((t, ti) => {
           const items = hits.filter((f) => f.topic === t);
           return (
             <section
@@ -138,7 +188,7 @@ export function FaqSection() {
                   );
                 })}
               </ul>
-              {items.length === 0 && <p className={styles.none}>Bu konuda eşleşen soru yok.</p>}
+              {items.length === 0 && <p className={styles.none}>{ui.none}</p>}
             </section>
           );
         })}
@@ -146,9 +196,9 @@ export function FaqSection() {
 
       {query && hits.length === 0 && (
         <p className={styles.empty} role="status">
-          “{query}” için soru bulamadık.{" "}
+          {ui.noQuestion(query)}{" "}
           <Link href="/iletisim" className={styles.ask}>
-            Sorunuzu bize iletin
+            {ui.send}
           </Link>
           .
         </p>

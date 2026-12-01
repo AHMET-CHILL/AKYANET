@@ -1,31 +1,37 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/client";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { BrandCards } from "@/components/brand-cards";
 import { brandDetails } from "@/lib/brand-details";
-import { brandBySlug, brands } from "@/lib/brands";
+import { brands } from "@/lib/brands";
 import fam from "../../cozumler/[slug]/page.module.css";
 import styles from "./page.module.css";
 import { JsonLd } from "@/components/json-ld";
 import { breadcrumb, graph, webPage } from "@/lib/schema";
 import { absolute, pageMeta } from "@/lib/site";
+import { getLocale } from "@/i18n/server";
+import { brandsIn } from "@/i18n/data";
+import { brandDetailIn } from "@/i18n/brand-details";
 
 export function generateStaticParams() {
   return brands.map((b) => ({ slug: b.slug }));
 }
 
-export async function generateMetadata({ params }: PageProps<"/markalar/[slug]">): Promise<Metadata> {
-  const brand = brandBySlug((await params).slug);
+export async function generateMetadata({ params }: PageProps<"/[lang]/markalar/[slug]">): Promise<Metadata> {
+  const locale = await getLocale();
+  const { slug } = await params;
+  const brand = brandsIn(locale).find((item) => item.slug === slug);
   return brand
     ? pageMeta({
         title: `${brand.name} | AKYA Group`,
         description: brand.summary,
         path: `/markalar/${brand.slug}`,
         image: brand.hero,
+        locale,
       })
     : {};
 }
@@ -39,7 +45,7 @@ export async function generateMetadata({ params }: PageProps<"/markalar/[slug]">
  * Menü, beyaz boşluk ve lacivert çerçeve adresten bağımsızdır; gezinmede anında açılır.
  * Adrese bağlı içerik (params) Suspense içinde çerçeveye akar.
  */
-export default function BrandPage({ params }: PageProps<"/markalar/[slug]">) {
+export default function BrandPage({ params }: PageProps<"/[lang]/markalar/[slug]">) {
   return (
     <>
       <SiteHeader />
@@ -62,9 +68,12 @@ export default function BrandPage({ params }: PageProps<"/markalar/[slug]">) {
   );
 }
 
-async function BrandHero({ params }: { params: PageProps<"/markalar/[slug]">["params"] }) {
-  const brand = brandBySlug((await params).slug);
+async function BrandHero({ params }: { params: PageProps<"/[lang]/markalar/[slug]">["params"] }) {
+  const locale = await getLocale();
+  const { slug } = await params;
+  const brand = brandsIn(locale).find((item) => item.slug === slug);
   if (!brand) notFound();
+  const ui = brandUi(locale);
 
   return (
     <>
@@ -76,10 +85,10 @@ async function BrandHero({ params }: { params: PageProps<"/markalar/[slug]">["pa
         <p className={styles.summary}>{brand.summary}</p>
         <div className={styles.actions}>
           <a href={brand.site} target="_blank" rel="noopener noreferrer" className={styles.primary}>
-            Sitesini ziyaret edin
+            {ui.visitSite}
           </a>
           <Link href="/markalar" className={styles.secondary}>
-            Tüm markalar
+            {ui.allBrands}
           </Link>
         </div>
       </div>
@@ -88,21 +97,24 @@ async function BrandHero({ params }: { params: PageProps<"/markalar/[slug]">["pa
 }
 
 /** Çerçeveden sonraki bölümler */
-async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["params"] }) {
-  const brand = brandBySlug((await params).slug);
+async function BrandStory({ params }: { params: PageProps<"/[lang]/markalar/[slug]">["params"] }) {
+  const locale = await getLocale();
+  const { slug } = await params;
+  const brand = brandsIn(locale).find((item) => item.slug === slug);
   if (!brand) notFound();
-  const detail = brandDetails[brand.slug];
+  const detail = brandDetailIn(brand.slug, locale, brandDetails[brand.slug]);
+  const ui = brandUi(locale);
   const host = new URL(brand.site).host.replace(/^www\./, "");
-  const others = brands.filter((b) => b.slug !== brand.slug);
+  const others = brandsIn(locale).filter((b) => b.slug !== brand.slug);
 
   return (
     <div style={{ "--accent": brand.accent } as React.CSSProperties}>
       {/* Künye: markanın logosu ve kısa bilgileri */}
-      <section className={styles.identity} aria-label={`${brand.name} künyesi`}>
+      <section className={styles.identity} aria-label={ui.identity(brand.name)}>
         <div className={styles.logoTile}>
           <Image
             src={brand.logo.src}
-            alt={`${brand.name} logosu`}
+            alt={`${brand.name} logo`}
             width={brand.logo.width}
             height={brand.logo.height}
             sizes="260px"
@@ -110,11 +122,11 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
         </div>
         <dl className={styles.facts}>
           <div>
-            <dt>Alan</dt>
+            <dt>{ui.field}</dt>
             <dd>{brand.field}</dd>
           </div>
           <div>
-            <dt>Web sitesi</dt>
+            <dt>{ui.website}</dt>
             <dd>
               <a href={brand.site} target="_blank" rel="noopener noreferrer">
                 {host}
@@ -122,7 +134,7 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
             </dd>
           </div>
           <div>
-            <dt>Grup</dt>
+            <dt>{ui.group}</dt>
             <dd>
               <Link href="/markalar">AKYA Group</Link>
             </dd>
@@ -164,7 +176,7 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
       )}
 
       {detail && detail.gallery.length > 1 && (
-        <section className={styles.gallery} aria-label={`${brand.name} görselleri`}>
+        <section className={styles.gallery} aria-label={ui.gallery(brand.name)}>
           <ul>
             {detail.gallery.map((g) => (
               <li key={g.src}>
@@ -177,7 +189,7 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
 
       <section className={fam.block} aria-labelledby="diger-baslik">
         <h2 id="diger-baslik" className={fam.blockTitle}>
-          Diğer markalarımız
+          {ui.otherBrands}
         </h2>
         <BrandCards brands={others} size="small" />
       </section>
@@ -190,18 +202,18 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
           </div>
           <div>
             <h2 id="kapanis-baslik" className={fam.closingTitle}>
-              {brand.name} hakkında daha fazlası
+              {ui.moreAbout(brand.name)}
             </h2>
             <p className={fam.closingText}>
-              Ürünler, projeler ve iletişim bilgileri markanın kendi sitesinde. Projeniz için AKYA ile de görüşebilirsiniz.
+              {ui.closingText}
             </p>
           </div>
           <div className={fam.closingActions}>
             <a href={brand.site} target="_blank" rel="noopener noreferrer" className={fam.primary}>
-              {host} adresine gidin
+              {ui.goTo(host)}
             </a>
             <Link href="/iletisim" className={fam.phone} data-plain="">
-              AKYA ile görüşün
+              {ui.talkToAkya}
             </Link>
           </div>
         </div>
@@ -215,9 +227,12 @@ async function BrandStory({ params }: { params: PageProps<"/markalar/[slug]">["p
  * kendi sitesiyle verilir; AKYA Group ile hukuki ilişkisi (bağlı şirket mi,
  * marka mı) teyit edilmediği için ilişki alanı yok.
  */
-async function BrandSchema({ params }: { params: PageProps<"/markalar/[slug]">["params"] }) {
-  const brand = brandBySlug((await params).slug);
+async function BrandSchema({ params }: { params: PageProps<"/[lang]/markalar/[slug]">["params"] }) {
+  const locale = await getLocale();
+  const { slug } = await params;
+  const brand = brandsIn(locale).find((item) => item.slug === slug);
   if (!brand) return null;
+  const ui = brandUi(locale);
   const path = `/markalar/${brand.slug}`;
   return (
     <JsonLd
@@ -233,10 +248,16 @@ async function BrandSchema({ params }: { params: PageProps<"/markalar/[slug]">["
           knowsAbout: brand.field,
         },
         breadcrumb([
-          ["Markalar", "/markalar"],
+          [ui.allBrands, "/markalar"],
           [brand.name, path],
         ]),
       )}
     />
   );
+}
+
+function brandUi(locale: "tr" | "en" | "it") {
+  if (locale === "en") return { visitSite: "Visit website", allBrands: "All brands", identity: (name: string) => `${name} profile`, field: "Field", website: "Website", group: "Group", gallery: (name: string) => `${name} gallery`, otherBrands: "Our other brands", moreAbout: (name: string) => `More about ${name}`, closingText: "Products, projects and contact details are available on the brand's own website. You can also speak with AKYA about your project.", goTo: (host: string) => `Visit ${host}`, talkToAkya: "Talk to AKYA" };
+  if (locale === "it") return { visitSite: "Visita il sito", allBrands: "Tutti i marchi", identity: (name: string) => `Profilo di ${name}`, field: "Settore", website: "Sito web", group: "Gruppo", gallery: (name: string) => `Galleria di ${name}`, otherBrands: "Gli altri marchi", moreAbout: (name: string) => `Scoprite di più su ${name}`, closingText: "Prodotti, progetti e contatti sono disponibili sul sito del marchio. Potete anche parlare con AKYA del vostro progetto.", goTo: (host: string) => `Visita ${host}`, talkToAkya: "Parla con AKYA" };
+  return { visitSite: "Sitesini ziyaret edin", allBrands: "Tüm markalar", identity: (name: string) => `${name} künyesi`, field: "Alan", website: "Web sitesi", group: "Grup", gallery: (name: string) => `${name} görselleri`, otherBrands: "Diğer markalarımız", moreAbout: (name: string) => `${name} hakkında daha fazlası`, closingText: "Ürünler, projeler ve iletişim bilgileri markanın kendi sitesinde. Projeniz için AKYA ile de görüşebilirsiniz.", goTo: (host: string) => `${host} adresine gidin`, talkToAkya: "AKYA ile görüşün" };
 }

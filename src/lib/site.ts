@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { DEFAULT_LOCALE, LOCALES, LOCALE_INFO, localizePath, type Locale } from "@/i18n/config";
 import { contact } from "./contact";
 
 /**
@@ -35,7 +36,24 @@ export const site = {
 export const absolute = (path: string) => (path.startsWith("http") ? path : `${SITE_URL}${path === "/" ? "" : path}`);
 
 /**
+ * Kanonik adres ve dil karşılıkları (hreflang). Türkçe adres verilir;
+ * x-default Türkçe sürümdür.
+ */
+export function alternatesFor(path: string, locale: Locale) {
+  return {
+    canonical: localizePath(path, locale),
+    languages: {
+      ...Object.fromEntries(LOCALES.map((l) => [LOCALE_INFO[l].html, localizePath(path, l)])),
+      "x-default": path,
+    },
+  };
+}
+
+/**
  * Sayfa metadatası: başlık, açıklama, kanonik adres, Open Graph ve X kartı.
+ * `locale` verilen (çevrilmiş) sayfada kanonik adres o dilde olur ve üç dilin
+ * karşılıkları eklenir. Verilmezse sayfa Türkçe sayılır: henüz çevrilmemiş
+ * sayfalar /en ve /it altında da Türkçe sürümü kanonik gösterir.
  * Next, alt sayfadaki openGraph nesnesini üsttekiyle birleştirmez; bu yüzden
  * her sayfa tam nesneyi buradan alır.
  */
@@ -46,6 +64,7 @@ export function pageMeta({
   image,
   type = "website",
   published,
+  locale,
 }: {
   title: string;
   description: string;
@@ -53,18 +72,21 @@ export function pageMeta({
   image?: string;
   type?: "website" | "article";
   published?: string;
+  locale?: Locale;
 }): Metadata {
   const images = [{ url: image ?? site.ogImage, alt: title }];
+  // Dil verilmişse sayfa çevrilmiştir: o dilde kanonik + üç dilin karşılıkları
+  const alternates = locale ? alternatesFor(path, locale) : { canonical: path };
   return {
     title,
     description,
-    alternates: { canonical: path },
+    alternates,
     openGraph: {
       title,
       description,
-      url: path,
+      url: alternates.canonical,
       siteName: site.name,
-      locale: site.locale,
+      locale: LOCALE_INFO[locale ?? DEFAULT_LOCALE].og,
       type,
       images,
       ...(type === "article" && published ? { publishedTime: published } : {}),

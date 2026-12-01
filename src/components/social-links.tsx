@@ -1,3 +1,6 @@
+"use client";
+
+import { useT } from "@/i18n/client";
 import { contact, social } from "@/lib/contact";
 import styles from "./social-links.module.css";
 
@@ -41,6 +44,7 @@ export function SocialLinks({
   labels?: boolean;
   className?: string;
 }) {
+  const t = useT().footer;
   return (
     <ul className={`${styles.list} ${className ?? ""}`} data-labels={labels || undefined}>
       {social.map((s) => (
@@ -50,7 +54,7 @@ export function SocialLinks({
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`${s.name} (yeni sekmede açılır)`}
+            aria-label={`${s.name} ${t.newTab}`}
           >
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {ICONS[s.icon]}
@@ -61,11 +65,11 @@ export function SocialLinks({
       ))}
       {mail && (
         <li>
-          <a className={styles.link} href={`mailto:${contact.email}`} aria-label={`E-posta: ${contact.email}`}>
+          <a className={styles.link} href={`mailto:${contact.email}`} aria-label={`${t.email}: ${contact.email}`}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {ICONS.mail}
             </svg>
-            {labels && <span>E-posta</span>}
+            {labels && <span>{t.email}</span>}
           </a>
         </li>
       )}

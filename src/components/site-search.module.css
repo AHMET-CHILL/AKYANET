@@ -551,7 +551,7 @@
 
 /* ---------- Dar ekran ---------- */
 
-@media (max-width: 960px) {
+@media (max-width: 1100px) {
   .trigger {
     width: 42px;
     height: 42px;

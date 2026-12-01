@@ -1,8 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Link, useT } from "@/i18n/client";
+import { useLocalizedRouter } from "@/i18n/client";
 import type { Brand } from "@/lib/brands";
 import { photoToFrame } from "@/lib/photo-zoom";
 import styles from "./brand-cards.module.css";
@@ -12,7 +12,7 @@ import styles from "./brand-cards.module.css";
  * sayfasının çerçevesine büyür (ana sayfadaki kartlarla aynı geçiş dili).
  */
 export function BrandCards({ brands, size = "large" }: { brands: Brand[]; size?: "large" | "small" }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>, b: Brand) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -59,7 +59,8 @@ export function BrandCards({ brands, size = "large" }: { brands: Brand[]; size?:
  * Site bağlantısı satır bağlantısının dışında durur (iç içe bağlantı olmaz).
  */
 export function BrandList({ brands }: { brands: Brand[] }) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
+  const t = useT().footer;
 
   const open = (e: React.MouseEvent<HTMLAnchorElement>, b: Brand) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
@@ -84,7 +85,7 @@ export function BrandList({ brands }: { brands: Brand[] }) {
           <li key={b.slug} className={styles.row} style={{ "--accent": b.accent } as React.CSSProperties}>
             <Link href={`/markalar/${b.slug}`} className={styles.rowLink} onClick={(e) => open(e, b)}>
               <span className={styles.logoTile}>
-                <Image src={b.logo.src} alt={`${b.name} logosu`} width={b.logo.width} height={b.logo.height} sizes="180px" />
+                <Image src={b.logo.src} alt={`${b.name} logo`} width={b.logo.width} height={b.logo.height} sizes="180px" />
               </span>
               <span className={styles.rowText}>
                 <span className={styles.rowField}>{b.field}</span>
@@ -100,7 +101,7 @@ export function BrandList({ brands }: { brands: Brand[] }) {
               <svg viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M8 4H4.5v11.5H16V12M11 4h5v5M16 4l-7 7" />
               </svg>
-              <span className={styles.srOnly}>(yeni sekmede açılır)</span>
+              <span className={styles.srOnly}>{t.newTab}</span>
             </a>
           </li>
         );

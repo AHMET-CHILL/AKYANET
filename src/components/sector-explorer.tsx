@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
+import { pageUi } from "@/i18n/ui";
 import { useRef, useState } from "react";
 import { SectorSolutions, type SectorSolution } from "./sector-solutions";
 import styles from "./sector-explorer.module.css";
@@ -21,6 +22,8 @@ export type ExplorerGroup = { title: string; sectors: ExplorerSector[] };
  * veya klavyeyle odaklanınca seçilir. Dar ekranda sektörler yatay kayan bir şerit.
  */
 export function SectorExplorer({ groups }: { groups: ExplorerGroup[] }) {
+  const locale = useLocale();
+  const t = pageUi[locale].sectorExplorer;
   const all = groups.flatMap((g) => g.sectors);
   const [cur, setCur] = useState(all[0].slug);
   const timer = useRef<number | undefined>(undefined);
@@ -35,7 +38,7 @@ export function SectorExplorer({ groups }: { groups: ExplorerGroup[] }) {
 
   return (
     <div className={styles.root}>
-      <div className={styles.picker} role="group" aria-label="Sektör seçin">
+      <div className={styles.picker} role="group" aria-label={t.choose}>
         {groups.map((g) => (
           <div key={g.title} className={styles.group}>
             <p className={styles.groupName}>{g.title}</p>
@@ -69,11 +72,11 @@ export function SectorExplorer({ groups }: { groups: ExplorerGroup[] }) {
             <h2 className={styles.name}>{sector.name}</h2>
             <p className={styles.lead}>{sector.lead}</p>
             <Link href={`/sektorler/${sector.slug}`} className={styles.go}>
-              {sector.name} sayfasına gidin
+              {t.go(sector.name)}
             </Link>
           </div>
           <div className={styles.summarySide}>
-            <p className={styles.sideTitle}>Öne çıkan çözümler</p>
+            <p className={styles.sideTitle}>{t.highlights}</p>
             <ul className={styles.highlights}>
               {sector.highlights.map((h) => (
                 <li key={h.href}>
@@ -83,7 +86,7 @@ export function SectorExplorer({ groups }: { groups: ExplorerGroup[] }) {
             </ul>
             {sector.projects.length > 0 && (
               <>
-                <p className={styles.sideTitle}>Sahada</p>
+                <p className={styles.sideTitle}>{t.field}</p>
                 <p className={styles.projects}>{sector.projects.join(", ")}</p>
               </>
             )}

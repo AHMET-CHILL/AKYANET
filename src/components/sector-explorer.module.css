@@ -218,3 +218,11 @@
     transition: none;
   }
 }
+
+/* Dar ekranda sağ kenar solar: çubuğun yana kaydığını gösterir */
+@media (max-width: 900px) {
+  .picker {
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    padding-right: 32px; /* son sekme solan kenarın altında kalmasın */
+  }
+}

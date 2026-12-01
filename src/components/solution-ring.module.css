@@ -581,6 +581,14 @@
     height: clamp(500px, 70svh, 620px);
   }
 
+  /* Dar ekranda yandaki kartlar öndekinin altına giriyor: yazıları üst üste
+     binmesin diye yalnız öndeki kartın metni görünür */
+  .card:not([data-front]) .body,
+  .card:not([data-front]) .count {
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
   /* Öndeki kartın kenarına binmesin: ekranın kenarında */
   .arrow[data-side="prev"] {
     left: -4px;

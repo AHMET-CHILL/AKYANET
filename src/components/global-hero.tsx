@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
 import { useEffect, useRef, useState } from "react";
 import { ANKARA, type GlobalItem, globalCountries } from "@/lib/global";
 import { worldPaths } from "@/lib/world-map";
@@ -27,6 +27,8 @@ const arc = (x: number, y: number) => {
  * tur durur, oklarla elle gezilir. Hareket azaltılmışsa tur kendiliğinden dönmez.
  */
 export function GlobalHero({ items, children }: { items: GlobalItem[]; children: React.ReactNode }) {
+  const locale = useLocale();
+  const nav = locale === "tr" ? ["Önceki iş", "Sonraki iş"] : locale === "en" ? ["Previous project", "Next project"] : ["Progetto precedente", "Progetto successivo"];
   const [i, setI] = useState(0);
   const [paused, setPaused] = useState(false);
   const frameRef = useRef<HTMLDivElement>(null);
@@ -107,7 +109,7 @@ export function GlobalHero({ items, children }: { items: GlobalItem[]; children:
               <span className={styles.nowClient}>{it.client}</span>
             </div>
             <div className={styles.tour}>
-              <button type="button" onClick={() => go(-1)} aria-label="Önceki iş">
+              <button type="button" onClick={() => go(-1)} aria-label={nav[0]}>
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M12.5 4.5 7 10l5.5 5.5" />
                 </svg>
@@ -115,7 +117,7 @@ export function GlobalHero({ items, children }: { items: GlobalItem[]; children:
               <span className={styles.count}>
                 {i + 1} / {items.length}
               </span>
-              <button type="button" onClick={() => go(1)} aria-label="Sonraki iş">
+              <button type="button" onClick={() => go(1)} aria-label={nav[1]}>
                 <svg viewBox="0 0 20 20" aria-hidden="true">
                   <path d="M7.5 4.5 13 10l-5.5 5.5" />
                 </svg>

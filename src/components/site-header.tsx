@@ -1,18 +1,21 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { brands } from "@/lib/brands";
-import { catalogSectors, visibleProjects } from "@/lib/catalog";
-import { referenceHref, references } from "@/lib/references";
+import type { Locale } from "@/i18n/config";
+import { Link, useLocale } from "@/i18n/client";
+import { brandsIn, catalogSectorsIn, familiesIn, groupName, projectsIn, referencesIn, sectorsIn, subTitle } from "@/i18n/data";
+import { dict } from "@/i18n/dict";
+import { visibleProjects } from "@/lib/catalog";
+import { referenceHref } from "@/lib/references";
 import { sectorDetails } from "@/lib/sector-details";
-import { sectorGroups, sectors } from "@/lib/sectors";
+import { sectorGroups } from "@/lib/sectors";
 import { subGroups } from "@/lib/solution-menu";
-import { familyBySlug, solutionFamilies, solutionGroups } from "@/lib/solutions";
+import { solutionGroups } from "@/lib/solutions";
 import { AkyaLogo } from "./akya-logo";
 import { SiteSearch } from "./site-search";
 import { GLOBAL_PATH, globalCountries, globalProjects } from "@/lib/global";
+import { LanguageSwitcher } from "./language-switcher";
 import styles from "./site-header.module.css";
 
 type Menu = "cozumler" | "sektorler" | "markalar" | "projeler";
@@ -32,125 +35,142 @@ type Entry = {
 };
 type Group = { title: string | null; entries: Entry[] };
 
-const MENUS: Record<Menu, { label: string; groups: Group[] }> = {
-  cozumler: {
-    label: "Çözümler",
-    groups: solutionGroups.map((g) => ({
-      title: g,
-      entries: solutionFamilies
-        .filter((f) => f.group === g)
-        .map((f) => ({
-          key: f.slug,
-          name: f.name,
-          href: `/cozumler/${f.slug}`,
-          text: f.summary,
-          image: f.image,
-          meta: `${f.subs.length} alt çözüm`,
-          links: subGroups(f.slug).map((sg) => ({
-            title: sg.title,
-            links: sg.subs.map((x) => ({ name: x.title, href: `/cozumler/${f.slug}/${x.slug}` })),
+/** Menüler geçerli dilde kurulur (dil başına bir kez) */
+const menuCache = new Map<Locale, Record<Menu, { label: string; groups: Group[] }>>();
+function menusFor(l: Locale): Record<Menu, { label: string; groups: Group[] }> {
+  const hit = menuCache.get(l);
+  if (hit) return hit;
+  const t = dict[l].nav;
+  const families = familiesIn(l);
+  const famBySlug = (slug: string) => families.find((f) => f.slug === slug);
+  const secs = sectorsIn(l);
+  const projects = projectsIn(l).filter((p) => visibleProjects.some((v) => v.slug === p.slug));
+  const refs = referencesIn(l);
+  const menus: Record<Menu, { label: string; groups: Group[] }> = {
+    cozumler: {
+      label: t.solutions,
+      groups: solutionGroups.map((g) => ({
+        title: groupName(g, l),
+        entries: families
+          .filter((f) => f.group === g)
+          .map((f) => ({
+            key: f.slug,
+            name: f.name,
+            href: `/cozumler/${f.slug}`,
+            text: f.summary,
+            image: f.image,
+            meta: t.subs(f.subs.length),
+            links: subGroups(f.slug).map((sg) => ({
+              title: sg.title ? groupName(sg.title, l) : null,
+              links: sg.subs.map((x) => ({ name: subTitle(x.slug, x.title, l), href: `/cozumler/${f.slug}/${x.slug}` })),
+            })),
           })),
-        })),
-    })),
-  },
-  sektorler: {
-    label: "Sektörler",
-    groups: sectorGroups.map((g) => ({
-      title: g.title,
-      entries: g.slugs.map((slug) => {
-        const s = sectors.find((x) => x.slug === slug)!;
-        return {
-          key: s.slug,
-          name: s.name,
-          href: `/sektorler/${s.slug}`,
-          text: s.summary,
-          links: [
+      })),
+    },
+    sektorler: {
+      label: t.sectors,
+      groups: sectorGroups.map((g) => ({
+        title: groupName(g.title, l),
+        entries: g.slugs.map((slug) => {
+          const s = secs.find((x) => x.slug === slug)!;
+          return {
+            key: s.slug,
+            name: s.name,
+            href: `/sektorler/${s.slug}`,
+            text: s.summary,
+            links: [
+              {
+                title: t.sectorFamilies,
+                links: (sectorDetails[s.slug]?.solutions ?? []).flatMap((slug) => {
+                  const f = famBySlug(slug);
+                  return f ? [{ name: f.name, href: `/cozumler/${f.slug}` }] : [];
+                }),
+              },
+            ],
+          };
+        }),
+      })),
+    },
+    markalar: {
+      label: t.brands,
+      groups: [
+        {
+          title: null,
+          entries: brandsIn(l).map((b) => ({
+            key: b.slug,
+            name: b.name,
+            href: `/markalar/${b.slug}`,
+            text: b.summary,
+            image: b.hero,
+            meta: b.field,
+            brand: true,
+          })),
+        },
+      ],
+    },
+    projeler: {
+      label: t.projects,
+      groups: [
+        {
+          title: t.globalProjects,
+          entries: catalogSectorsIn(l)
+            .filter((sec) => projects.some((p) => p.sector === sec.slug))
+            .map((sec) => {
+              const items = projects.filter((p) => p.sector === sec.slug);
+              return {
+                key: sec.slug,
+                name: sec.name,
+                href: sec.slug === "arge" ? "/projeler/ar-ge-portfoyu" : `/projeler?sektor=${sec.slug}`,
+                text: sec.intro,
+                meta: t.projectCount(items.length),
+                links: [{ title: null, links: items.map((p) => ({ name: `${p.client}: ${p.title}`, href: `/projeler/${p.slug}` })) }],
+              };
+            }),
+        },
+        {
+          title: t.abroad,
+          entries: [
             {
-              title: "Bu sektördeki çözüm alanları",
-              links: (sectorDetails[s.slug]?.solutions ?? []).flatMap((slug) => {
-                const f = familyBySlug(slug);
-                return f ? [{ name: f.name, href: `/cozumler/${f.slug}` }] : [];
-              }),
-            },
-          ],
-        };
-      }),
-    })),
-  },
-  markalar: {
-    label: "Markalar",
-    groups: [
-      {
-        title: null,
-        entries: brands.map((b) => ({
-          key: b.slug,
-          name: b.name,
-          href: `/markalar/${b.slug}`,
-          text: b.summary,
-          image: b.hero,
-          meta: b.field,
-          brand: true,
-        })),
-      },
-    ],
-  },
-  projeler: {
-    label: "Projeler",
-    groups: [
-      {
-        title: "Küresel projeler",
-        entries: catalogSectors
-          .filter((sec) => visibleProjects.some((p) => p.sector === sec.slug))
-          .map((sec) => {
-            const items = visibleProjects.filter((p) => p.sector === sec.slug);
-            return {
-              key: sec.slug,
-              name: sec.name,
-              href: sec.slug === "arge" ? "/projeler/ar-ge-portfoyu" : `/projeler?sektor=${sec.slug}`,
-              text: sec.intro,
-              meta: `${items.length} proje`,
+              key: "global",
+              name: "AKYA Global",
+              href: GLOBAL_PATH,
+              text: t.globalText,
+              image: "/markalar/akya-global-kure.jpg",
+              meta: t.countryCount(globalCountries.length),
               links: [
                 {
                   title: null,
-                  links: items.map((p) => ({ name: `${p.client}: ${p.title}`, href: `/projeler/${p.slug}` })),
+                  links: projects
+                    .filter((p) => globalProjects.some((g) => g.key === p.slug))
+                    .map((p) => ({ name: `${p.client}: ${p.title}`, href: `/projeler/${p.slug}` })),
                 },
               ],
-            };
-          }),
-      },
-      {
-        title: "Yurt dışı",
-        entries: [
-          {
-            key: "global",
-            name: "AKYA Global",
-            href: GLOBAL_PATH,
-            text: "Türkiye dışında Avrupa, Orta Doğu, Afrika ve Amerika'da yürüttüğümüz projeler.",
-            image: "/markalar/akya-global-kure.jpg",
-            meta: `${globalCountries.length} ülke`,
-            links: [{ title: null, links: globalProjects.map((p) => ({ name: `${p.client}: ${p.title}`, href: p.href! })) }],
-          },
-        ],
-      },
-      {
-        title: "Veri merkezi",
-        entries: [
-          {
-            key: "referanslar",
-            name: "Veri merkezi referansları",
-            href: "/referanslar",
-            text: "Kamu ve kurumsal veri merkezlerinde tamamladığımız ve sürdürdüğümüz projeler.",
-            image: "/projeler/rtuk-koridor.jpeg",
-            meta: `${references.length} proje`,
-            links: [{ title: null, links: references.map((r) => ({ name: r.title, href: referenceHref(r) })) }],
-          },
-        ],
-      },
-    ],
-  },
-};
+            },
+          ],
+        },
+        {
+          title: t.dataCentre,
+          entries: [
+            {
+              key: "referanslar",
+              name: t.dcRefs,
+              href: "/referanslar",
+              text: t.dcRefsText,
+              image: "/projeler/rtuk-koridor.jpeg",
+              meta: t.projectCount(refs.length),
+              links: [{ title: null, links: refs.map((r) => ({ name: r.title, href: referenceHref(r) })) }],
+            },
+          ],
+        },
+      ],
+    },
+  };
+  menuCache.set(l, menus);
+  return menus;
+}
 
-const MENU_KEYS = Object.keys(MENUS) as Menu[];
+const MENU_KEYS: Menu[] = ["cozumler", "sektorler", "markalar", "projeler"];
+const solutionCount = familiesIn("tr").reduce((n, f) => n + f.subs.length, 0);
 
 /**
  * Ana sayfadaysak marka bağlantısı, şeritteki aynı yakınlaşmayla açılır:
@@ -202,6 +222,9 @@ function LinkGroups({ groups, onClick }: { groups: LinkGroup[]; onClick: () => v
  * değiştirmez; yalnız önizleme değişir.
  */
 export function SiteHeader() {
+  const locale = useLocale();
+  const t = dict[locale].nav;
+  const MENUS = menusFor(locale);
   const [open, setOpen] = useState<Menu | null>(null);
   const [active, setActive] = useState<Record<Menu, number>>({ cozumler: 0, sektorler: 0, markalar: 0, projeler: 0 });
   const [sheet, setSheet] = useState(false);
@@ -288,13 +311,14 @@ export function SiteHeader() {
       className={styles.header}
       data-scrolled={scrolled || sheet || undefined}
       data-menu={open || undefined}
+      data-sheet={sheet || undefined}
     >
       <div className={styles.bar}>
-        <Link href="/" className={styles.brand} aria-label="AKYA Group ana sayfa" onClick={close}>
+        <Link href="/" className={styles.brand} aria-label={t.home} onClick={close}>
           <AkyaLogo className={styles.logo} />
         </Link>
 
-        <nav className={styles.nav} aria-label="Ana menü">
+        <nav className={styles.nav} aria-label={t.main}>
           {MENU_KEYS.map((m) => (
             <button
               key={m}
@@ -311,10 +335,10 @@ export function SiteHeader() {
             </button>
           ))}
           <Link href="/referanslar" className={styles.link} onClick={close} onPointerEnter={hoverClose}>
-            Referanslar
+            {t.references}
           </Link>
           <Link href="/hakkimizda" className={styles.link} onClick={close} onPointerEnter={hoverClose}>
-            Hakkımızda
+            {t.about}
           </Link>
         </nav>
 
@@ -326,12 +350,12 @@ export function SiteHeader() {
             }}
           />
           <Link href="/iletisim" className={styles.cta} onClick={close}>
-            Projenizi konuşalım
+            {t.cta}
           </Link>
           <button
             type="button"
             className={styles.burger}
-            aria-label={sheet ? "Menüyü kapat" : "Menüyü aç"}
+            aria-label={sheet ? t.closeMenu : t.openMenu}
             aria-expanded={sheet}
             aria-controls="menu-mobil"
             data-open={sheet || undefined}
@@ -341,6 +365,10 @@ export function SiteHeader() {
             <span />
           </button>
         </div>
+      </div>
+
+      <div className={styles.languageEdge}>
+        <LanguageSwitcher compact onOpen={close} />
       </div>
 
       {/* Geniş ekran: başlığın aşağı uzayan kısmı */}
@@ -392,22 +420,22 @@ export function SiteHeader() {
                   ))}
                   {m === "cozumler" && (
                     <Link href="/cozumler" className={styles.allLink} onClick={close}>
-                      Tüm çözüm alanları ve 61 çözüm
+                      {t.allSolutions(solutionCount)}
                     </Link>
                   )}
                   {m === "projeler" && (
                     <Link href="/projeler" className={styles.allLink} onClick={close}>
-                      Tüm projeler: 16 ülke, 20 proje
+                      {t.allProjects(16, visibleProjects.length)}
                     </Link>
                   )}
                   {m === "markalar" && (
                     <Link href="/markalar" className={styles.allLink} onClick={close}>
-                      Tüm markalar
+                      {t.allBrands}
                     </Link>
                   )}
                   {m === "sektorler" && (
                     <Link href="/sektorler" className={styles.allLink} onClick={close}>
-                      Tüm sektörler ve kapsam haritası
+                      {t.allSectorsMap}
                     </Link>
                   )}
                 </div>
@@ -445,7 +473,7 @@ export function SiteHeader() {
                             close();
                           }}
                         >
-                          {cur.name} sayfasına gidin
+                          {t.goTo(cur.name)}
                         </Link>
                         {cur.meta && !cur.brand && <span>{cur.meta}</span>}
                       </p>
@@ -484,7 +512,7 @@ export function SiteHeader() {
                           close();
                         }}
                       >
-                        {e.name} sayfasına gidin
+                        {t.goTo(e.name)}
                       </Link>
                     </details>
                   ))}
@@ -493,26 +521,29 @@ export function SiteHeader() {
             </details>
           ))}
 
-          <nav className={styles.sheetLinks} aria-label="Diğer sayfalar">
+          <nav className={styles.sheetLinks} aria-label={t.otherPages}>
             <Link href="/cozumler" onClick={close}>
-              Tüm çözüm alanları
+              {t.allSolutionsShort}
             </Link>
             <Link href="/sektorler" onClick={close}>
-              Tüm sektörler
+              {t.allSectors}
             </Link>
             <Link href="/markalar" onClick={close}>
-              Tüm markalar
+              {t.allBrands}
             </Link>
             <Link href="/referanslar" onClick={close}>
-              Referanslar
+              {t.references}
             </Link>
             <Link href="/hakkimizda" onClick={close}>
-              Hakkımızda
+              {t.about}
             </Link>
           </nav>
 
+          <div className={styles.sheetLang}>
+            <LanguageSwitcher inline onOpen={() => undefined} />
+          </div>
           <Link href="/iletisim" className={`${styles.cta} ${styles.sheetCta}`} onClick={close}>
-            Projenizi konuşalım
+            {t.cta}
           </Link>
         </div>
       </div>

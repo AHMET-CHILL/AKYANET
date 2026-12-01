@@ -32,12 +32,26 @@ export function ProcessSteps({ steps }: { steps: Step[] }) {
           const vertical = window.matchMedia("(max-width: 900px)").matches;
           anims = [
             animate(line!, { ...(vertical ? { scaleY: [0, 1] } : { scaleX: [0, 1] }), duration: 1400, ease: "inOutQuart" }),
-            animate(nodes, { opacity: [0, 1], scale: [0.5, 1], duration: 500, delay: stagger(220, { start: 150 }), ease: "outBack" }),
-            animate(texts, { opacity: [0, 1], translateY: [12, 0], duration: 600, delay: stagger(220, { start: 250 }), ease: "outCubic" }),
+            animate(nodes, {
+              opacity: [0, 1],
+              scale: [0.5, 1],
+              duration: 500,
+              delay: stagger(220, { start: 150 }),
+              ease: "outBack",
+            }),
+            animate(texts, {
+              opacity: [0, 1],
+              translateY: [12, 0],
+              duration: 600,
+              delay: stagger(220, { start: 250 }),
+              ease: "outCubic",
+            }),
           ];
         });
       },
-      { threshold: 0.3 },
+      // Telefonda liste ekrandan uzun: oran (threshold) yerine liste ekranın alt
+      // kısmına girer girmez başlar; yoksa uzun boşluk görünür ya da hiç açılmaz
+      { rootMargin: "0px 0px -15% 0px" },
     );
     io.observe(root);
     return () => {

@@ -1,9 +1,10 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useRef } from "react";
+import { Link, useLocale } from "@/i18n/client";
+import { useLocalizedRouter } from "@/i18n/client";
+import { homeTx } from "@/i18n/home";
+import { useEffect, useMemo, useRef } from "react";
 import type { Brand } from "@/lib/brands";
 import { AkyaLogo } from "./akya-logo";
 import { RingScale, scaleAnchors } from "./ring-scale";
@@ -110,7 +111,12 @@ type Zoom = {
  * - Karta tıklama: kart öne döner, büyüyüp ekranı kaplar, marka sayfası açılır.
  */
 export function HeroScene({ items, pins = [], title, lead, children }: Props) {
-  const router = useRouter();
+  const router = useLocalizedRouter();
+  const locale = useLocale();
+  const steps = useMemo(
+    () => (locale === "tr" ? STEPS : homeTx[locale].steps.map((step, i) => ({ ...step, image: STEPS[i].image }))),
+    [locale],
+  );
   const sceneRef = useRef<HTMLElement>(null);
   const stickyRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
@@ -193,7 +199,9 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
       const mobile = w < 640;
       const gap = mobile ? 12 : 22;
       const k = mobile ? 0.45 : 0.3; // R / perspektif
-      const byWidth = mobile ? w * 0.46 : Math.min(210, Math.max(150, w * 0.125));
+      // Dik tutulan tablette kartlar genişliğe göre biraz büyür (yatay ekranda eski ölçü)
+      const portrait = window.innerHeight > window.innerWidth;
+      const byWidth = mobile ? w * 0.46 : portrait ? Math.min(250, w * 0.25) : Math.min(210, Math.max(150, w * 0.125));
       const byHeight = h / 1.42 / 1.45;
       cardW = Math.round(Math.max(110, Math.min(byWidth, byHeight)));
       cardH = Math.round(cardW * 1.45);
@@ -415,11 +423,11 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
         portalLogo.style.transform = `scale(${(1 + logoOut * 0.15).toFixed(3)})`;
         inside.style.opacity = String(smooth(STEPS_START - 0.1, STEPS_START + 0.15, p));
         let current = 0;
-        for (let k = 0; k < STEPS.length; k++) {
+        for (let k = 0; k < steps.length; k++) {
           const start = STEPS_START + k * STEP_LEN;
           const local = (p - start) / STEP_LEN;
           if (local >= 0) current = k;
-          const last = k === STEPS.length - 1;
+          const last = k === steps.length - 1;
           const shown = smooth(-0.12, 0.12, local) * (last ? 1 : 1 - smooth(0.82, 0.98, local));
           const el = stepEls[k];
           el.style.opacity = shown.toFixed(3);
@@ -593,7 +601,7 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
     };
     // slots, items'tan türetilir; sayısı değişmedikçe sahne yeniden kurulmaz.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [count, router]);
+  }, [count, router, steps]);
 
   return (
     <section className={styles.scene} ref={sceneRef} style={{ height: `calc(100svh * ${SCENE_U + 1})` }}>
@@ -627,7 +635,7 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
           {children}
         </div>
 
-        <div className={styles.stage} ref={stageRef} aria-label="Grup markalarımız">
+        <div className={styles.stage} ref={stageRef} aria-label={locale === "tr" ? "Grup markalarımız" : locale === "en" ? "Our group brands" : "I marchi del gruppo"}>
           {slots.map((it, i) => {
             const copy = i >= items.length;
             return (
@@ -670,7 +678,7 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
         <div className={styles.portal} ref={portalRef}>
           <div className={styles.portalMedia} ref={mediaRef}>
             <AkyaFace sizes="96vw" />
-            {STEPS.slice(1).map((s) => (
+            {steps.slice(1).map((s) => (
               <Image
                 key={s.title}
                 src={s.image!}
@@ -691,15 +699,15 @@ export function HeroScene({ items, pins = [], title, lead, children }: Props) {
           <div className={styles.inside} ref={insideRef}>
             <span className={styles.insideShade} />
             <div className={styles.stepTexts}>
-              {STEPS.map((s, k) => (
+              {steps.map((s, k) => (
                 <div key={s.title} className={styles.step} data-step={k}>
                   <h2 className={styles.stepTitle}>{s.title}</h2>
                   <p className={styles.stepText}>{s.text}</p>
                 </div>
               ))}
             </div>
-            <nav className={styles.stepNav} aria-label="İşin adımları">
-              {STEPS.map((s, k) => (
+            <nav className={styles.stepNav} aria-label={locale === "tr" ? "İşin adımları" : locale === "en" ? "How we work" : "Come lavoriamo"}>
+              {steps.map((s, k) => (
                 <button key={s.title} type="button" className={styles.stepBtn} data-step-btn="">
                   <span className={styles.stepTrack}>
                     <span className={styles.stepFill} data-step-fill="" />

@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { Link, useLocale } from "@/i18n/client";
+import { countryName, projectsIn } from "@/i18n/data";
 import { useState } from "react";
 import { catalogWorks, footprint, visibleProjects } from "@/lib/catalog";
 import { WORLD_VIEW, worldPaths } from "@/lib/world-map";
@@ -17,6 +18,14 @@ const SHOW = 6;
  * (sayfası olanlar bağlantılı) ve diğer işler açılır.
  */
 export function WorldFootprint() {
+  const locale = useLocale();
+  const localizedProjects = projectsIn(locale);
+  const projectBySlug = new Map(localizedProjects.map((project) => [project.slug, project]));
+  const ui = locale === "en"
+    ? { map: "Map of countries with project references", project: (n: number) => `${n} ${n === 1 ? "project" : "projects"}`, work: (n: number) => `${n} ${n === 1 ? "work" : "works"}`, and: " and ", other: "Other work", less: "Show less", all: (summary: string) => `Show all: ${summary}`, regions: { Türkiye: "Türkiye", Avrupa: "Europe", "Orta Doğu ve Afrika": "Middle East and Africa", Amerika: "Americas" } as Record<string, string> }
+    : locale === "it"
+      ? { map: "Mappa dei paesi con referenze di progetto", project: (n: number) => `${n} ${n === 1 ? "progetto" : "progetti"}`, work: (n: number) => `${n} ${n === 1 ? "intervento" : "interventi"}`, and: " e ", other: "Altri interventi", less: "Mostra meno", all: (summary: string) => `Mostra tutto: ${summary}`, regions: { Türkiye: "Turchia", Avrupa: "Europa", "Orta Doğu ve Afrika": "Medio Oriente e Africa", Amerika: "Americhe" } as Record<string, string> }
+      : { map: "Proje referansı olan ülkeler haritası", project: (n: number) => `${n} proje`, work: (n: number) => `${n} iş`, and: " ve ", other: "Diğer işler", less: "Daha az göster", all: (summary: string) => `Tümünü göster: ${summary}`, regions: {} as Record<string, string> };
   const [sel, setSel] = useState("TUR");
   // "Diğer işler" listesi yalnız açıldığı ülke için açık kalır
   const [openFor, setOpenFor] = useState<string | null>(null);
@@ -29,9 +38,9 @@ export function WorldFootprint() {
   const shownProjects = open ? projects : projects.slice(0, SHOW);
   const shownWorks = open ? works : works.slice(0, Math.max(0, SHOW - projects.length));
   const hiddenCount = projects.length + works.length - (open ? 0 : shownProjects.length + shownWorks.length);
-  const summary = [projects.length && `${projects.length} proje`, works.length && `${works.length} iş`]
+  const summary = [projects.length && ui.project(projects.length), works.length && ui.work(works.length)]
     .filter(Boolean)
-    .join(" ve ");
+    .join(ui.and);
 
   return (
     <div className={styles.root}>
@@ -40,7 +49,7 @@ export function WorldFootprint() {
           viewBox={`0 0 ${WORLD_VIEW.w} ${WORLD_VIEW.h}`}
           className={styles.map}
           role="img"
-          aria-label="Proje referansı olan ülkeler haritası"
+          aria-label={ui.map}
         >
           {worldPaths.map((p) => {
             const on = ISO.has(p.iso);
@@ -53,7 +62,7 @@ export function WorldFootprint() {
                 data-sel={p.iso === sel || undefined}
                 onClick={on ? () => setSel(p.iso) : undefined}
               >
-                {on && <title>{ALL.find((c) => c.iso === p.iso)?.name}</title>}
+                {on && <title>{countryName(ALL.find((c) => c.iso === p.iso)?.name ?? "", locale)}</title>}
               </path>
             );
           })}
@@ -65,13 +74,13 @@ export function WorldFootprint() {
           {footprint.map((r) => (
             <div key={r.region} className={styles.region}>
               <p className={styles.regionName}>
-                {r.region} <span>{r.countries.length}</span>
+                {ui.regions[r.region] ?? r.region} <span>{r.countries.length}</span>
               </p>
               <ul>
                 {r.countries.map((c) => (
                   <li key={c.iso}>
                     <button type="button" aria-pressed={sel === c.iso} onClick={() => setSel(c.iso)}>
-                      {c.name}
+                      {countryName(c.name, locale)}
                     </button>
                   </li>
                 ))}
@@ -83,22 +92,22 @@ export function WorldFootprint() {
 
       <div className={styles.panel} key={sel} aria-live="polite">
         <div className={styles.panelHead}>
-          <h3 className={styles.panelTitle}>{country.name}</h3>
+          <h3 className={styles.panelTitle}>{countryName(country.name, locale)}</h3>
           {country.cities && <p className={styles.cities}>{country.cities.join(", ")}</p>}
         </div>
         {shownProjects.length > 0 && (
           <ul className={styles.projects}>
             {shownProjects.map((p) => (
               <li key={p.slug}>
-                <Link href={`/projeler/${p.slug}`}>{p.title}</Link>
-                <span>{p.client}</span>
+                <Link href={`/projeler/${p.slug}`}>{projectBySlug.get(p.slug)?.title ?? p.title}</Link>
+                <span>{projectBySlug.get(p.slug)?.client ?? p.client}</span>
               </li>
             ))}
           </ul>
         )}
         {shownWorks.length > 0 && (
           <>
-            {projects.length > 0 && <p className={styles.worksTitle}>Diğer işler</p>}
+            {projects.length > 0 && <p className={styles.worksTitle}>{ui.other}</p>}
             <ul className={styles.works}>
               {shownWorks.map((w) => (
                 <li key={w.org + w.work}>
@@ -111,7 +120,7 @@ export function WorldFootprint() {
         )}
         {hiddenCount > 0 && (
           <button type="button" className={styles.more} onClick={() => setOpenFor(open ? null : sel)} aria-expanded={open}>
-            {open ? "Daha az göster" : `Tümünü göster: ${summary}`}
+            {open ? ui.less : ui.all(summary)}
           </button>
         )}
       </div>
